@@ -30,9 +30,9 @@ the payer's consumer law allows cancellation; the worker did the work.
 an approval needed at 10am ist is 12:30am in new york and 5am in london.
 **build:** a decision window per payer, quiet hours per contact, and batching: decisions go out at the payer's morning, not ours.
 
-### p8 · two languages, one shift
-parent hindi or tamil, child english or hinglish, worker the local language.
-**build:** language per contact, transliteration for payer-facing text, and voice notes in the parent's language rather than a message she will not read.
+### p8 · three people, three languages, all indian
+parent bengali or punjabi, worker hindi or tamil, child english or hinglish. nobody in the chain speaks a european language, and sarvam already covers every indian language in play.
+**build:** language per contact; translation between parent and worker when they differ; transliteration for payer-facing text; voice notes in the parent's language; and the call-side language list, which is narrower than sarvam's, recorded per shift so a borrowed voice is never a surprise.
 
 ### p9 · the festival and monsoon calendar
 diwali is the year's peak; monsoon is the year's no-show season; the cook leaves for the village.

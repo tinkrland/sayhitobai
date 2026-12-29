@@ -31,7 +31,7 @@ a household is no longer one contact group with one language. it is:
 * **card** (`notify.parent_card`): unchanged in language and tone; gains a consent line on the first ever message, and the gate block already there becomes mandatory per society.
 * **coverage** (`app/docket/coverage.py`): unchanged, but courtesy coverage is refused for a paid worker; the ledger stays opt-in.
 * **care** (`app/care/policy.py`): a care plan attachment written by the family, and a rule that anchor checks never instruct a medicine, only confirm it.
-* **languages** (`app/languages.py`): language per contact rather than per household, with transliteration for payer-facing text.
+* **languages** (`app/languages.py`): language per contact rather than per household, transliteration for payer-facing text, and a recorded note when the call side borrows a supported voice because it has none for the household's language. Sarvam covers the indian languages end to end; no second voice provider is needed.
 
 ## new routes
 

@@ -58,7 +58,7 @@ this folder is the problem space, written down before it becomes code. each file
 
 | file | what it covers |
 | --- | --- |
-| `01-culture.md` | rhythm vs appointment, presence, trust, money, elder care, two languages |
+| `01-culture.md` | rhythm vs appointment, presence, trust, money, elder care, the languages of one house |
 | `02-weather.md` | the indian seasons: monsoon, summer, fog, the festival calendar, village trips |
 | `03-labour-law.md` | dpdp consent from the parent, informal labour, police verification, care liability, and the payer's own consumer law |
 | `04-market.md` | indian supply, agencies, the society gate, and how a diaspora child actually finds us |

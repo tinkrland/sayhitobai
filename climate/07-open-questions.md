@@ -1,6 +1,6 @@
 # 07 · open questions
 
-ten decisions that shape the build, each with the default i would take so work can continue either way.
+eleven decisions that shape the build, each with the default i would take so work can continue either way.
 
 1. **first indian city?**
    default: **delhi ncr** (noida, gurgaon, ghaziabad). the centre requirements already assume society, tower and flat conventions, and the diaspora density per rupee of ops effort is highest there.
@@ -31,3 +31,6 @@ ten decisions that shape the build, each with the default i would take so work c
 
 10. **who answers the child at 9pm et?**
     default: **a human on whatsapp within 15 minutes** during a defined window, and an honest out-of-hours message otherwise. the payer's trust is built in that first reply, not in the product tour.
+
+11. **when the parent and the worker speak different indian languages?**
+    default: **the call happens in the worker's language**, because she is the one who has to understand and commit, **and everything the parent receives is in hers**, translated and transliterated by sarvam. the parent never gets a message she cannot read, and the worker is never asked to promise something in a language she half follows.
