@@ -124,6 +124,7 @@ async def _short_call(conn, shift, household, kind, phone, rail_for, sarvam) -> 
         "verify": short_tasks.worker_verify_task,
         "pulse": short_tasks.pulse_task,
         "arrival": short_tasks.arrival_task,
+        "scope": lambda s, h, lang: short_tasks.scope_task(s, h, lang, s.scope),
     }[kind]
     item = builder(shift, household, language)
     agent = short_tasks.ShortCallAgent(
@@ -156,6 +157,7 @@ async def create_shift(
     settings=None,
     request_id: str | None = None,
     now: datetime | None = None,
+    verify: bool = True,
 ) -> Shift:
     """A booking becomes a shift with a pulse schedule, then the worker is verified."""
     now = now or datetime.now(UTC)
@@ -177,6 +179,9 @@ async def create_shift(
         "status": ShiftStatus.planned.value,
         **times,
     })
+    if not verify:
+        # Written ahead of the morning. The 06:30 pulse is the verification.
+        return shift
     return await verify_worker(
         conn, shift, household, rail_for=rail_for, sarvam=sarvam, sender=sender, now=now
     )
@@ -474,12 +479,24 @@ async def _deliver(conn, shift, household, role, kind, sender, now, detail=None)
         "recipient_role": role.value,
         "kind": kind,
     })
+    delivered = False
     if hold is None and sender is not None:
         try:
             await sender.send(contact.phone, body)
             repo.mark_outbox_sent(conn, message.id)
+            delivered = True
         except Exception as exc:
             repo.mark_outbox_sent(conn, message.id, error=str(exc)[:300])
+
+    # The card travels with the message. Sending it while the text is held would
+    # wake the parent with half an arrangement.
+    if delivered and role is ContactRole.parent and shift.worker_phone \
+            and hasattr(sender, "send_contact"):
+        name = shift.substitute_name or shift.worker_name
+        try:
+            await sender.send_contact(contact.phone, name, shift.worker_phone, shift.reference_name)
+        except Exception as exc:
+            repo.add_shift_event(conn, shift.id, "contact_card_failed", {"error": str(exc)[:200]})
 
     field = "parent_notified_at" if role is ContactRole.parent else "child_notified_at"
     repo.update_shift(conn, shift.id, **{field: _iso(now)})

@@ -54,6 +54,29 @@ ARRIVAL_SCHEMA = {
 }
 
 
+SCOPE_SCHEMA = {
+    "type": "object",
+    "additionalProperties": False,
+    "properties": {
+        "understood": {"type": "boolean", "description": "did they understand what changed today"},
+        "will_do": {"type": "boolean", "description": "will they do the extra bit today"},
+        "notes": {"type": "string", "description": "one short line"},
+    },
+    "required": ["understood"],
+}
+
+
+def scope_task(shift: Shift, household: Household, language: CallLanguage, note: str) -> dict:
+    goal = (
+        f"Tell {shift.worker_name} that today the {shift.service or 'work'} changed: {note}. "
+        "Confirm they understood, and that it is for today only."
+    )
+    success = "They understood the change, and whether they will do it today."
+    return task(goal, SCOPE_SCHEMA, success,
+                notes="Do not offer money for this. It is the favour the house already agreed to.",
+                language=language)
+
+
 def _address(shift: Shift, household: Household) -> str:
     parts = [shift.notes or "", household.address or ""]
     return " ".join(part for part in parts if part).strip() or "the house"
@@ -108,6 +131,11 @@ SHORT_SCRIPTS = {
         "ta": "{name}, வணக்கம். இன்று {clock} மணிக்கு {where} வருகிறீர்களா?",
         "en": "Hi {name}, just checking: you are coming to {where} at {clock} today, right?",
     },
+    "scope": {
+        "hi": "{name} दीदी, नमस्ते। आज थोड़ा बदलाव है: {note}। सिर्फ आज के लिए। ठीक है?",
+        "ta": "{name}, வணக்கம். இன்று சிறு மாற்றம்: {note}. இன்று மட்டும். சரியா?",
+        "en": "Hi {name}, a small change today: {note}. Today only. Is that alright?",
+    },
     "arrival": {
         "hi": "{name} दीदी, पहुँच गईं {where}? कितने बजे तक पहुँचेंगी?",
         "ta": "{name}, {where} வந்துவிட்டீர்களா? எத்தனை மணிக்கு?",
@@ -124,6 +152,7 @@ def opening_for(kind: str, shift: Shift, household: Household, language: CallLan
         ref=shift.reference_name or "sayhitobai",
         clock=shift.arrival_clock,
         where=household.short_address or _address(shift, household),
+        note=getattr(shift, "scope_note", "") or shift.scope,
     )
 
 

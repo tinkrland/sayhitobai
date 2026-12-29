@@ -23,6 +23,9 @@ from .calling.plan import build_task
 from .calling.rail import CallRail, HttpRail, NullRail, SimulatedRail
 from .config import Settings, load_settings
 from .coordination import shifts as shift_ops
+from .docket import coverage as coverage_ops
+from .docket import planner as docket_planner
+from .docket import scheduler as docket_scheduler
 from .db import connect, init_db
 from .languages import SARVAM_LANGUAGES, call_language, language_name, normalize_household_language
 from .models import RequestStatus
@@ -75,6 +78,42 @@ class HouseholdIn(BaseModel):
     language: str = "hi-IN"
     contacts: list[ContactIn] = []
     workers: list[WorkerIn] = []
+
+
+class DocketIn(BaseModel):
+    id: str | None = None
+    service: str = "bartan"
+    worker_name: str = ""
+    worker_phone: str = ""
+    worker_role: str = ""
+    days: list[int] = []
+    start_clock: str = "07:00"
+    duration_hours: float = 1.5
+    scope: str = ""
+    scope_includes: list[str] = []
+    scope_excludes: list[str] = []
+    heavy_days: dict = {}
+    language: str = ""
+    active: bool = True
+
+
+class CoverageRuleIn(BaseModel):
+    when_service: str
+    then_service: str
+    scope_add: list[str] = []
+    scope_remove: list[str] = []
+    note: str = ""
+
+
+class LeaveIn(BaseModel):
+    worker_name: str = ""
+    worker_phone: str = ""
+    service: str = ""
+    start_date: str
+    end_date: str | None = None
+    reason: str = ""
+    source: str = "child"
+    apply_now: bool = True
 
 
 class ShiftIn(BaseModel):
@@ -338,6 +377,73 @@ def create_app(
     async def get_household(household_id: str) -> dict:
         return household_payload(conn, household_id)
 
+    # -- the docket: rhythm, dependencies, leave, the ledger ---------------
+    @app.post("/v1/households/{household_id}/dockets", status_code=201)
+    async def upsert_docket(household_id: str, payload: DocketIn) -> dict:
+        household = repo.get_household(conn, household_id)
+        if household is None:
+            raise HTTPException(status_code=404, detail="unknown household")
+        docket = repo.upsert_docket(conn, {"household_id": household_id, **payload.model_dump()})
+        return docket.model_dump()
+
+    @app.get("/v1/households/{household_id}/dockets")
+    async def list_dockets(household_id: str) -> dict:
+        return {"dockets": [d.model_dump() for d in repo.list_dockets(conn, household_id, active_only=False)]}
+
+    @app.post("/v1/households/{household_id}/coverage-rules", status_code=201)
+    async def upsert_rule(household_id: str, payload: CoverageRuleIn) -> dict:
+        rule = repo.upsert_coverage_rule(conn, {"household_id": household_id, **payload.model_dump()})
+        return rule.model_dump()
+
+    @app.get("/v1/households/{household_id}/coverage-rules")
+    async def list_rules(household_id: str) -> dict:
+        return {"rules": [r.model_dump() for r in repo.list_coverage_rules(conn, household_id)]}
+
+    @app.post("/v1/households/{household_id}/leaves", status_code=201)
+    async def record_leave(household_id: str, payload: LeaveIn) -> dict:
+        household = repo.get_household(conn, household_id)
+        if household is None:
+            raise HTTPException(status_code=404, detail="unknown household")
+        leave = repo.add_leave(conn, {
+            "household_id": household_id,
+            **payload.model_dump(exclude={"apply_now"}),
+        })
+        if not payload.apply_now:
+            return {"leave": leave.model_dump(), "report": None}
+        report = await coverage_ops.apply_leave(
+            conn, household, leave, rail_for=lambda phone, kind: call_rail,
+            sarvam=sarvam, sender=sender, settings=settings,
+        )
+        return {"leave": leave.model_dump(), "report": report}
+
+    @app.get("/v1/households/{household_id}/week")
+    async def week(household_id: str) -> dict:
+        household = repo.get_household(conn, household_id)
+        if household is None:
+            raise HTTPException(status_code=404, detail="unknown household")
+        return {"plan": docket_planner.week_ahead(conn, household)}
+
+    @app.get("/v1/households/{household_id}/today")
+    async def today(household_id: str) -> dict:
+        household = repo.get_household(conn, household_id)
+        if household is None:
+            raise HTTPException(status_code=404, detail="unknown household")
+        stamp = datetime.now(shift_ops.notify.tz(household.timezone)).date().isoformat()
+        shifts = repo.list_shifts_on(conn, household_id, stamp)
+        return {"date": stamp, "shifts": [shift_payload(conn, s.id) for s in shifts]}
+
+    @app.get("/v1/households/{household_id}/ledger")
+    async def ledger(household_id: str) -> dict:
+        coverages = repo.list_coverages(conn, household_id)
+        owed = {}
+        for coverage in coverages:
+            if coverage.owed_back_to and not coverage.paid:
+                owed[coverage.owed_back_to] = owed.get(coverage.owed_back_to, 0) + 1
+        return {
+            "coverages": [c.model_dump() for c in coverages],
+            "favours_owed": owed,
+        }
+
     # -- the morning: shifts ----------------------------------------------
     def rail_for(phone: str, kind: str) -> CallRail:
         return call_rail
@@ -398,8 +504,8 @@ def create_app(
 
     @app.post("/v1/admin/tick")
     async def morning_tick() -> dict:
-        """Everything due right now: held messages, verifications, pulses, cascades."""
-        return await shift_ops.tick(
+        """Everything due right now: the docket, any leave, then the morning."""
+        return await docket_scheduler.tick(
             conn, rail_for=lambda phone, kind: call_rail, sarvam=sarvam,
             sender=sender, settings=settings,
         )
@@ -471,6 +577,9 @@ def household_payload(conn: sqlite3.Connection, household_id: str) -> dict:
         "household": household.model_dump(),
         "contacts": [c.model_dump() for c in repo.list_contacts(conn, household_id)],
         "workers": [w.model_dump() for w in repo.list_household_workers(conn, household_id)],
+        "dockets": [d.model_dump() for d in repo.list_dockets(conn, household_id, active_only=False)],
+        "coverage_rules": [r.model_dump() for r in repo.list_coverage_rules(conn, household_id)],
+        "leaves": [lv.model_dump() for lv in repo.list_leaves(conn, household_id)],
         "shifts": [s.model_dump() for s in repo.list_household_shifts(conn, household_id)],
     }
 

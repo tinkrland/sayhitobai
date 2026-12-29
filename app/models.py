@@ -261,6 +261,9 @@ class Household(BaseModel):
     city: str = ""
     timezone: str = "Asia/Kolkata"
     language: str = "hi-IN"
+    # never | ask | always. A stranger for one morning is normal; for a week it
+    # is a loyalty problem the adult child has to decide.
+    agency_fallback: str = "ask"
     created_at: str = ""
 
 
@@ -304,12 +307,102 @@ class Shift(BaseModel):
     verify_retry_at: str | None = None
     parent_notified_at: str | None = None
     child_notified_at: str | None = None
+    # the docket rhythm this shift came from, and what the scope actually covers
+    docket_id: str = ""
+    service: str = ""
+    scope_includes: list[str] = Field(default_factory=list)
+    scope_excludes: list[str] = Field(default_factory=list)
+    coverage_for: str = ""       # the worker whose leave this shift covers
+    courtesy: bool = False       # a favour, not an invoice
     created_at: str = ""
     updated_at: str = ""
 
     @property
     def arrival_clock_now(self) -> str:
         return self.eta_at or self.arrival_clock
+
+
+class LeaveSource(str, Enum):
+    call = "call"          # the worker told us on the phone
+    child = "child"        # the adult child set it in the app
+    agency = "agency"
+    silence = "silence"    # nobody could reach them, treated as leave
+
+
+class Docket(BaseModel):
+    """A recurring rhythm, not an appointment.
+
+    "bartika daily 07:00 for 1.5 hours, Wednesday deep pocha 2.5 hours, Sunday
+    off" is one docket. Every morning still gets re-verified, because the docket
+    is a habit and the shift is a promise.
+    """
+
+    id: str
+    household_id: str
+    service: str = ServiceType.bartan.value
+    worker_name: str = ""
+    worker_phone: str = ""
+    worker_role: str = ""            # bartan_bai, cook, aya, bai
+    days: list[int] = Field(default_factory=list)   # 0=Mon .. 6=Sun
+    start_clock: str = "07:00"
+    duration_hours: float = 1.5
+    scope: str = ""
+    scope_includes: list[str] = Field(default_factory=list)
+    scope_excludes: list[str] = Field(default_factory=list)
+    heavy_days: dict = Field(default_factory=dict)  # {"2": {"duration_hours": 2.5, "extra_scope": "pocha"}}
+    language: str = ""
+    active: bool = True
+    created_at: str = ""
+
+
+class CoverageRule(BaseModel):
+    """One worker's absence shifts another worker's scope, and only in the way
+    the house already agreed to. The cook washes the vessels she cooks in, not
+    the post-meal plates."""
+
+    id: str
+    household_id: str
+    when_service: str
+    then_service: str
+    scope_add: list[str] = Field(default_factory=list)
+    scope_remove: list[str] = Field(default_factory=list)
+    note: str = ""
+    active: bool = True
+    created_at: str = ""
+
+
+class Coverage(BaseModel):
+    """The reciprocity ledger. A day of courtesy coverage is not a price change,
+    it is a debt that gets repaid the way the house already repays it."""
+
+    id: str
+    household_id: str
+    shift_id: str = ""
+    service: str = ""
+    service_date: str = ""
+    covering_name: str = ""
+    covering_phone: str = ""
+    covering_for_name: str = ""
+    covering_for_phone: str = ""
+    paid: bool = False
+    amount: float = 0.0
+    owed_back_to: str = ""     # phone of whoever is owed the favour
+    note: str = ""
+    created_at: str = ""
+
+
+class LeaveRequest(BaseModel):
+    id: str
+    household_id: str
+    worker_name: str = ""
+    worker_phone: str = ""
+    service: str = ""
+    start_date: str = ""
+    end_date: str = ""
+    reason: str = ""           # gaon, festival, rain, wedding, illness
+    source: LeaveSource = LeaveSource.call
+    handled_at: str | None = None
+    created_at: str = ""
 
 
 class ShiftEvent(BaseModel):

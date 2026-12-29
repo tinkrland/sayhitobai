@@ -4,7 +4,9 @@
 // Python service talks to this instead of reimplementing their transport. Two
 // endpoints, no framework:
 //
-//   POST /send     { to, text }              -> one WhatsApp message
+//   POST /send          { to, text }                       -> one WhatsApp message
+//   POST /send-contact  { to, filename, mime, base64 }     -> the worker's card
+//   POST /send-voice    { to, mime, base64 }               -> the short voice note
 //   POST /webhook  <photon event>            -> forwarded to the backend
 //   GET  /health
 //
@@ -67,6 +69,30 @@ async function send(to, text) {
   return { messageId: result.messageId, messageStatus: result.messageStatus };
 }
 
+async function sendMedia(to, kind, filename, mime, base64, caption) {
+  if (dry) {
+    const record = {
+      at: new Date().toISOString(), to, kind, filename, mime,
+      bytes: Math.floor((base64 || "").length * 0.75), caption: caption || "", mode: "dry",
+    };
+    await appendFile(OUTBOX, JSON.stringify(record) + "\n");
+    console.log(`[photon dry] -> ${to}: ${kind} ${filename || ""} (${record.bytes} bytes)`);
+    return { messageId: `dry_${Date.now()}`, messageStatus: "dry_run" };
+  }
+  // WhatsApp Cloud shape: upload the bytes, then send by media id. Unverified
+  // against a live Photon account, which is why dry mode exists.
+  const media = await client.media.upload({
+    fileName: filename || `voice.${mime.split("/")[1] || "wav"}`,
+    mimeType: mime,
+    data: Buffer.from(base64, "base64"),
+  });
+  const payload = kind === "document"
+    ? { to, document: { id: media.id, filename, caption } }
+    : { to, audio: { id: media.id } };
+  const result = await client.messages.send(payload);
+  return { messageId: result.messageId, messageStatus: result.messageStatus };
+}
+
 const server = createServer(async (req, res) => {
   try {
     if (req.method === "GET" && req.url === "/health") {
@@ -77,6 +103,23 @@ const server = createServer(async (req, res) => {
       const body = JSON.parse((await readBody(req)) || "{}");
       if (!body.to || !body.text) return json(res, 422, { error: "to and text are required" });
       const sent = await send(body.to, body.text);
+      return json(res, 200, { ok: true, ...sent, mode: dry ? "dry" : "live" });
+    }
+
+    if (req.method === "POST" && req.url === "/send-contact") {
+      const body = JSON.parse((await readBody(req)) || "{}");
+      if (!body.to || !body.base64) return json(res, 422, { error: "to and base64 are required" });
+      const sent = await sendMedia(
+        body.to, "document", body.filename || "contact.vcf",
+        body.mime || "text/vcard", body.base64, body.caption,
+      );
+      return json(res, 200, { ok: true, ...sent, mode: dry ? "dry" : "live" });
+    }
+
+    if (req.method === "POST" && req.url === "/send-voice") {
+      const body = JSON.parse((await readBody(req)) || "{}");
+      if (!body.to || !body.base64) return json(res, 422, { error: "to and base64 are required" });
+      const sent = await sendMedia(body.to, "audio", null, body.mime || "audio/wav", body.base64);
       return json(res, 200, { ok: true, ...sent, mode: dry ? "dry" : "live" });
     }
 

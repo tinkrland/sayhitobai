@@ -7,6 +7,10 @@ import sqlite3
 from .db import dumps, loads, new_id, utcnow
 from .models import (
     Contact,
+    Coverage,
+    CoverageRule,
+    Docket,
+    LeaveRequest,
     Household,
     HouseholdWorker,
     Shift,
@@ -486,7 +490,7 @@ def upsert_household(conn: sqlite3.Connection, values: dict) -> Household:
     else:
         conn.execute(
             """INSERT INTO households (id, name, address, short_address, area, city, timezone,
-                   language, created_at) VALUES (?,?,?,?,?,?,?,?,?)""",
+                   language, agency_fallback, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)""",
             (
                 household_id,
                 values.get("name", ""),
@@ -496,10 +500,16 @@ def upsert_household(conn: sqlite3.Connection, values: dict) -> Household:
                 values.get("city", ""),
                 values.get("timezone", "Asia/Kolkata"),
                 values.get("language", "hi-IN"),
+                values.get("agency_fallback", "ask"),
                 now,
             ),
         )
     return get_household(conn, household_id)
+
+
+def list_households(conn: sqlite3.Connection) -> list[Household]:
+    rows = conn.execute("SELECT * FROM households ORDER BY created_at ASC").fetchall()
+    return [Household(**dict(r)) for r in rows]
 
 
 def get_household(conn: sqlite3.Connection, household_id: str) -> Household | None:
@@ -627,7 +637,8 @@ SHIFT_COLUMNS = (
     "duration_hours", "scope", "worker_name", "worker_phone", "worker_kind", "reference_name",
     "status", "eta_at", "substitute_name", "substitute_phone", "notes", "pulse_at",
     "pulse_retry_at", "escalate_at", "checkin_at", "verify_retry_at", "parent_notified_at",
-    "child_notified_at", "created_at", "updated_at",
+    "child_notified_at", "docket_id", "service", "scope_includes", "scope_excludes",
+    "coverage_for", "courtesy", "created_at", "updated_at",
 )
 
 
@@ -659,6 +670,12 @@ def insert_shift(conn: sqlite3.Connection, values: dict) -> Shift:
         "verify_retry_at": values.get("verify_retry_at"),
         "parent_notified_at": None,
         "child_notified_at": None,
+        "docket_id": values.get("docket_id", ""),
+        "service": values.get("service", ""),
+        "scope_includes": dumps(values.get("scope_includes", [])),
+        "scope_excludes": dumps(values.get("scope_excludes", [])),
+        "coverage_for": values.get("coverage_for", ""),
+        "courtesy": int(bool(values.get("courtesy", False))),
         "created_at": now,
         "updated_at": now,
     }
@@ -672,10 +689,21 @@ def insert_shift(conn: sqlite3.Connection, values: dict) -> Shift:
 
 def get_shift(conn: sqlite3.Connection, shift_id: str) -> Shift | None:
     row = conn.execute("SELECT * FROM shifts WHERE id = ?", (shift_id,)).fetchone()
-    return Shift(**dict(row)) if row else None
+    return _shift(row) if row else None
+
+
+def _shift(row) -> Shift:
+    data = dict(row)
+    data["scope_includes"] = loads(data.get("scope_includes"), [])
+    data["scope_excludes"] = loads(data.get("scope_excludes"), [])
+    data["courtesy"] = bool(data.get("courtesy"))
+    return Shift(**data)
 
 
 def update_shift(conn: sqlite3.Connection, shift_id: str, **fields) -> Shift:
+    # lists and dicts are JSON columns: the caller should not have to know that
+    fields = {key: dumps(value) if isinstance(value, (list, dict)) else value
+              for key, value in fields.items()}
     if fields:
         assignments = ", ".join(f"{key} = ?" for key in fields)
         conn.execute(
@@ -693,14 +721,29 @@ def list_shifts(conn: sqlite3.Connection, statuses: tuple[str, ...] | None = Non
         ).fetchall()
     else:
         rows = conn.execute("SELECT * FROM shifts ORDER BY arrival_at ASC").fetchall()
-    return [Shift(**dict(r)) for r in rows]
+    return [_shift(r) for r in rows]
+
+
+def list_shifts_on(conn: sqlite3.Connection, household_id: str, service_date: str) -> list[Shift]:
+    rows = conn.execute(
+        "SELECT * FROM shifts WHERE household_id = ? AND service_date = ? ORDER BY arrival_clock ASC",
+        (household_id, service_date),
+    ).fetchall()
+    return [_shift(r) for r in rows]
+
+
+def shift_for_docket(conn: sqlite3.Connection, docket_id: str, service_date: str) -> Shift | None:
+    row = conn.execute(
+        "SELECT * FROM shifts WHERE docket_id = ? AND service_date = ?", (docket_id, service_date)
+    ).fetchone()
+    return _shift(row) if row else None
 
 
 def list_household_shifts(conn: sqlite3.Connection, household_id: str) -> list[Shift]:
     rows = conn.execute(
         "SELECT * FROM shifts WHERE household_id = ? ORDER BY arrival_at DESC", (household_id,)
     ).fetchall()
-    return [Shift(**dict(r)) for r in rows]
+    return [_shift(r) for r in rows]
 
 
 def add_shift_event(conn: sqlite3.Connection, shift_id: str, kind: str, detail: dict) -> None:
@@ -715,3 +758,216 @@ def list_shift_events(conn: sqlite3.Connection, shift_id: str) -> list[dict]:
         "SELECT * FROM shift_events WHERE shift_id = ? ORDER BY at ASC", (shift_id,)
     ).fetchall()
     return [{**dict(row), "detail": loads(row["detail"], {})} for row in rows]
+
+
+# --------------------------------------------------------------------------
+# the docket: recurring rhythms, the dependency matrix, the reciprocity ledger
+# --------------------------------------------------------------------------
+
+
+def upsert_docket(conn: sqlite3.Connection, values: dict) -> Docket:
+    docket_id = values.get("id") or new_id("dk")
+    existing = get_docket(conn, docket_id)
+    payload = (
+        values.get("service", "bartan"),
+        values.get("worker_name", ""),
+        values.get("worker_phone", ""),
+        values.get("worker_role", ""),
+        dumps(values.get("days", [])),
+        values.get("start_clock", "07:00"),
+        float(values.get("duration_hours", 1.5)),
+        values.get("scope", ""),
+        dumps(values.get("scope_includes", [])),
+        dumps(values.get("scope_excludes", [])),
+        dumps(values.get("heavy_days", {})),
+        values.get("language", ""),
+        int(bool(values.get("active", True))),
+    )
+    if existing:
+        conn.execute(
+            """UPDATE dockets SET service = ?, worker_name = ?, worker_phone = ?, worker_role = ?,
+                   days = ?, start_clock = ?, duration_hours = ?, scope = ?, scope_includes = ?,
+                   scope_excludes = ?, heavy_days = ?, language = ?, active = ? WHERE id = ?""",
+            (*payload, docket_id),
+        )
+    else:
+        conn.execute(
+            """INSERT INTO dockets (id, household_id, service, worker_name, worker_phone,
+                   worker_role, days, start_clock, duration_hours, scope, scope_includes,
+                   scope_excludes, heavy_days, language, active, created_at)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+            (docket_id, values["household_id"], *payload, utcnow()),
+        )
+    return get_docket(conn, docket_id)
+
+
+def _docket(row) -> Docket:
+    data = dict(row)
+    data["days"] = loads(data.get("days"), [])
+    data["scope_includes"] = loads(data.get("scope_includes"), [])
+    data["scope_excludes"] = loads(data.get("scope_excludes"), [])
+    data["heavy_days"] = loads(data.get("heavy_days"), {})
+    data["active"] = bool(data.get("active"))
+    return Docket(**data)
+
+
+def get_docket(conn: sqlite3.Connection, docket_id: str) -> Docket | None:
+    row = conn.execute("SELECT * FROM dockets WHERE id = ?", (docket_id,)).fetchone()
+    return _docket(row) if row else None
+
+
+def list_dockets(conn: sqlite3.Connection, household_id: str, active_only: bool = True) -> list[Docket]:
+    clause = " AND active = 1" if active_only else ""
+    rows = conn.execute(
+        f"SELECT * FROM dockets WHERE household_id = ?{clause} ORDER BY start_clock ASC",
+        (household_id,),
+    ).fetchall()
+    return [_docket(r) for r in rows]
+
+
+def upsert_coverage_rule(conn: sqlite3.Connection, values: dict) -> CoverageRule:
+    rule_id = values.get("id") or new_id("cr")
+    existing = get_coverage_rule(conn, rule_id)
+    payload = (
+        values["when_service"],
+        values["then_service"],
+        dumps(values.get("scope_add", [])),
+        dumps(values.get("scope_remove", [])),
+        values.get("note", ""),
+        int(bool(values.get("active", True))),
+    )
+    if existing:
+        conn.execute(
+            """UPDATE coverage_rules SET when_service = ?, then_service = ?, scope_add = ?,
+                   scope_remove = ?, note = ?, active = ? WHERE id = ?""",
+            (*payload, rule_id),
+        )
+    else:
+        conn.execute(
+            """INSERT INTO coverage_rules (id, household_id, when_service, then_service,
+                   scope_add, scope_remove, note, active, created_at) VALUES (?,?,?,?,?,?,?,?,?)""",
+            (rule_id, values["household_id"], *payload, utcnow()),
+        )
+    return get_coverage_rule(conn, rule_id)
+
+
+def _rule(row) -> CoverageRule:
+    data = dict(row)
+    data["scope_add"] = loads(data.get("scope_add"), [])
+    data["scope_remove"] = loads(data.get("scope_remove"), [])
+    data["active"] = bool(data.get("active"))
+    return CoverageRule(**data)
+
+
+def get_coverage_rule(conn: sqlite3.Connection, rule_id: str) -> CoverageRule | None:
+    row = conn.execute("SELECT * FROM coverage_rules WHERE id = ?", (rule_id,)).fetchone()
+    return _rule(row) if row else None
+
+
+def list_coverage_rules(conn: sqlite3.Connection, household_id: str) -> list[CoverageRule]:
+    rows = conn.execute(
+        "SELECT * FROM coverage_rules WHERE household_id = ? AND active = 1", (household_id,)
+    ).fetchall()
+    return [_rule(r) for r in rows]
+
+
+def add_coverage(conn: sqlite3.Connection, values: dict) -> Coverage:
+    coverage_id = values.get("id") or new_id("cov")
+    conn.execute(
+        """INSERT INTO coverages (id, household_id, shift_id, service, service_date,
+               covering_name, covering_phone, covering_for_name, covering_for_phone,
+               paid, amount, owed_back_to, note, created_at)
+           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+        (
+            coverage_id,
+            values["household_id"],
+            values.get("shift_id", ""),
+            values.get("service", ""),
+            values.get("service_date", ""),
+            values.get("covering_name", ""),
+            values.get("covering_phone", ""),
+            values.get("covering_for_name", ""),
+            values.get("covering_for_phone", ""),
+            int(bool(values.get("paid", False))),
+            float(values.get("amount", 0) or 0),
+            values.get("owed_back_to", ""),
+            values.get("note", ""),
+            utcnow(),
+        ),
+    )
+    return get_coverage(conn, coverage_id)
+
+
+def _coverage(row) -> Coverage:
+    data = dict(row)
+    data["paid"] = bool(data.get("paid"))
+    return Coverage(**data)
+
+
+def get_coverage(conn: sqlite3.Connection, coverage_id: str) -> Coverage | None:
+    row = conn.execute("SELECT * FROM coverages WHERE id = ?", (coverage_id,)).fetchone()
+    return _coverage(row) if row else None
+
+
+def list_coverages(conn: sqlite3.Connection, household_id: str) -> list[Coverage]:
+    rows = conn.execute(
+        "SELECT * FROM coverages WHERE household_id = ? ORDER BY service_date DESC", (household_id,)
+    ).fetchall()
+    return [_coverage(r) for r in rows]
+
+
+def favours_owed_to(conn: sqlite3.Connection, household_id: str, phone: str) -> int:
+    """How many unpaid favours this person is holding over the house.
+
+    This is the reciprocity ledger doing its job: the person who covered for
+    someone else gets asked first when the next gap opens.
+    """
+    row = conn.execute(
+        """SELECT COUNT(*) AS n FROM coverages
+           WHERE household_id = ? AND owed_back_to = ? AND paid = 0""",
+        (household_id, phone),
+    ).fetchone()
+    return int(row["n"]) if row else 0
+
+
+def add_leave(conn: sqlite3.Connection, values: dict) -> LeaveRequest:
+    leave_id = values.get("id") or new_id("lv")
+    conn.execute(
+        """INSERT INTO leaves (id, household_id, worker_name, worker_phone, service,
+               start_date, end_date, reason, source, handled_at, created_at)
+           VALUES (?,?,?,?,?,?,?,?,?,?,?)""",
+        (
+            leave_id,
+            values["household_id"],
+            values.get("worker_name", ""),
+            values.get("worker_phone", ""),
+            values.get("service", ""),
+            values["start_date"],
+            values.get("end_date") or values["start_date"],
+            values.get("reason", ""),
+            values.get("source", "call"),
+            None,
+            utcnow(),
+        ),
+    )
+    return get_leave(conn, leave_id)
+
+
+def get_leave(conn: sqlite3.Connection, leave_id: str) -> LeaveRequest | None:
+    row = conn.execute("SELECT * FROM leaves WHERE id = ?", (leave_id,)).fetchone()
+    return LeaveRequest(**dict(row)) if row else None
+
+
+def list_leaves(
+    conn: sqlite3.Connection, household_id: str, unhandled_only: bool = False
+) -> list[LeaveRequest]:
+    clause = " AND handled_at IS NULL" if unhandled_only else ""
+    rows = conn.execute(
+        f"SELECT * FROM leaves WHERE household_id = ?{clause} ORDER BY start_date ASC",
+        (household_id,),
+    ).fetchall()
+    return [LeaveRequest(**dict(r)) for r in rows]
+
+
+def mark_leave_handled(conn: sqlite3.Connection, leave_id: str) -> None:
+    conn.execute("UPDATE leaves SET handled_at = ? WHERE id = ?", (utcnow(), leave_id))

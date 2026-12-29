@@ -131,6 +131,7 @@ CREATE TABLE IF NOT EXISTS households (
     city TEXT NOT NULL DEFAULT '',
     timezone TEXT NOT NULL DEFAULT 'Asia/Kolkata',
     language TEXT NOT NULL DEFAULT 'hi-IN',
+    agency_fallback TEXT NOT NULL DEFAULT 'ask',
     created_at TEXT NOT NULL
 );
 
@@ -189,11 +190,83 @@ CREATE TABLE IF NOT EXISTS shifts (
     verify_retry_at TEXT,
     parent_notified_at TEXT,
     child_notified_at TEXT,
+    docket_id TEXT NOT NULL DEFAULT '',
+    service TEXT NOT NULL DEFAULT '',
+    scope_includes TEXT NOT NULL DEFAULT '[]',
+    scope_excludes TEXT NOT NULL DEFAULT '[]',
+    coverage_for TEXT NOT NULL DEFAULT '',
+    courtesy INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_shifts_status ON shifts(status);
 CREATE INDEX IF NOT EXISTS idx_shifts_household ON shifts(household_id);
+
+CREATE TABLE IF NOT EXISTS dockets (
+    id TEXT PRIMARY KEY,
+    household_id TEXT NOT NULL,
+    service TEXT NOT NULL DEFAULT 'bartan',
+    worker_name TEXT NOT NULL DEFAULT '',
+    worker_phone TEXT NOT NULL DEFAULT '',
+    worker_role TEXT NOT NULL DEFAULT '',
+    days TEXT NOT NULL DEFAULT '[]',
+    start_clock TEXT NOT NULL DEFAULT '07:00',
+    duration_hours REAL NOT NULL DEFAULT 1.5,
+    scope TEXT NOT NULL DEFAULT '',
+    scope_includes TEXT NOT NULL DEFAULT '[]',
+    scope_excludes TEXT NOT NULL DEFAULT '[]',
+    heavy_days TEXT NOT NULL DEFAULT '{}',
+    language TEXT NOT NULL DEFAULT '',
+    active INTEGER NOT NULL DEFAULT 1,
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_dockets_household ON dockets(household_id);
+
+CREATE TABLE IF NOT EXISTS coverage_rules (
+    id TEXT PRIMARY KEY,
+    household_id TEXT NOT NULL,
+    when_service TEXT NOT NULL,
+    then_service TEXT NOT NULL,
+    scope_add TEXT NOT NULL DEFAULT '[]',
+    scope_remove TEXT NOT NULL DEFAULT '[]',
+    note TEXT NOT NULL DEFAULT '',
+    active INTEGER NOT NULL DEFAULT 1,
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_rules_household ON coverage_rules(household_id);
+
+CREATE TABLE IF NOT EXISTS coverages (
+    id TEXT PRIMARY KEY,
+    household_id TEXT NOT NULL,
+    shift_id TEXT NOT NULL DEFAULT '',
+    service TEXT NOT NULL DEFAULT '',
+    service_date TEXT NOT NULL DEFAULT '',
+    covering_name TEXT NOT NULL DEFAULT '',
+    covering_phone TEXT NOT NULL DEFAULT '',
+    covering_for_name TEXT NOT NULL DEFAULT '',
+    covering_for_phone TEXT NOT NULL DEFAULT '',
+    paid INTEGER NOT NULL DEFAULT 0,
+    amount REAL NOT NULL DEFAULT 0,
+    owed_back_to TEXT NOT NULL DEFAULT '',
+    note TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_coverages_household ON coverages(household_id);
+
+CREATE TABLE IF NOT EXISTS leaves (
+    id TEXT PRIMARY KEY,
+    household_id TEXT NOT NULL,
+    worker_name TEXT NOT NULL DEFAULT '',
+    worker_phone TEXT NOT NULL DEFAULT '',
+    service TEXT NOT NULL DEFAULT '',
+    start_date TEXT NOT NULL,
+    end_date TEXT NOT NULL,
+    reason TEXT NOT NULL DEFAULT '',
+    source TEXT NOT NULL DEFAULT 'call',
+    handled_at TEXT,
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_leaves_household ON leaves(household_id);
 
 CREATE TABLE IF NOT EXISTS shift_events (
     id TEXT PRIMARY KEY,

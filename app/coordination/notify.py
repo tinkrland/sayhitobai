@@ -63,6 +63,21 @@ def hold_until(contact: Contact, shift: Shift, now: datetime) -> str | None:
     return None
 
 
+def _scope_lines(shift: Shift, language: str) -> str:
+    """What is included, and what is not. "no shopping" prevents the morning
+    argument that a scope boundary was never agreed."""
+    includes = list(shift.scope_includes or [])
+    excludes = list(shift.scope_excludes or [])
+    scope = shift.scope or "as agreed"
+    hindi = language.startswith("hi")
+    lines = [f"Kaam: {scope}" if hindi else f"Work: {scope}"]
+    if includes:
+        lines.append(("Andar: " if hindi else "Includes: ") + ", ".join(includes))
+    if excludes:
+        lines.append(("Nahi: " if hindi else "Not included: ") + ", ".join(excludes))
+    return "\n".join(lines)
+
+
 def _gate_lines(shift: Shift) -> str:
     reference = shift.reference_name or "sayhitobai"
     return f"Phone: {shift.worker_phone or 'centre se pooch lein'}\nReference: {reference}"
@@ -79,7 +94,7 @@ def parent_card(shift: Shift, household: Household, contact: Contact) -> str:
             f"{_gate_lines(shift)}\n"
             f"Date: {pretty_date(shift.service_date)}\n"
             f"Time: {clock}\n"
-            f"Kaam: {shift.scope or 'as agreed'} · {shift.duration_hours:g} ghante\n\n"
+            f"{_scope_lines(shift, contact.language)} · {shift.duration_hours:g} ghante\n\n"
             f"Security ko yeh naam aur number bata dijiye."
         )
     return (
@@ -88,7 +103,7 @@ def parent_card(shift: Shift, household: Household, contact: Contact) -> str:
         f"{_gate_lines(shift)}\n"
         f"Date: {pretty_date(shift.service_date)}\n"
         f"Time: {clock}\n"
-        f"Work: {shift.scope or 'as agreed'} · {shift.duration_hours:g} hours\n\n"
+        f"{_scope_lines(shift, contact.language)} · {shift.duration_hours:g} hours\n\n"
         f"Please give this name and number at the gate."
     )
 
@@ -141,6 +156,12 @@ def child_alert(shift: Shift, household: Household, contact: Contact, kind: str,
         return (
             f"{head}\nThe person changed. {name} is coming instead.\n"
             f"{_gate_lines(shift)}\nReason: {detail.get('reason') or 'substitute'}."
+        )
+    if kind == "coverage_needs_approval":
+        return (
+            f"{head}\n{detail.get('reason') or 'The usual person is away.'}\n"
+            f"Tried: {detail.get('tried') or 'the trusted people'}.\n"
+            f"An agency can cover the {shift.service or 'work'}. Your call, and nothing has been booked."
         )
     if kind == "arrival_failed":
         return (

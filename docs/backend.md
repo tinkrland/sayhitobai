@@ -163,6 +163,39 @@ scheduler that wakes at 07:01 still does the 06:30 pulse, the 06:45 retry and th
 07:00 cascade in one pass. Each step clears its own timestamp, which is what makes
 repeated ticks idempotent.
 
+## The docket: rhythm, dependencies, reciprocity
+
+A household is not a series of appointments, it is a rhythm, and the rest of the
+prose is about what happens when one instrument drops out.
+
+**The docket** (`app/docket/planner.py`) is the rhythm written once: bartan every
+morning, cooking twice a day, an aya on Mon/Wed/Fri, a heavy pocha on Wednesday,
+no Sunday. `materialise` turns it into shifts two days ahead, idempotently, and
+skips a start time that has already passed. Each morning is still re-verified,
+because a habit is not a promise.
+
+**Dependencies** (`coverage_rules`) are the thing western apps have no concept
+of. When the bartan bai is away, the cook's scope changes in the way the house
+already agreed: `scope_add: cooking vessels dhona`, `scope_remove: post-meal
+plates`. The cook is called before the morning, told in one sentence, and her
+card is re-issued with the new boundaries.
+
+**Coverage** is asked in order of trust, not of price: someone already in the
+building today, then another worker from the docket, then a known substitute, and
+only then an agency. A stranger for one morning is normal; for a week it is a
+loyalty problem, so `agency_fallback: ask` sends the decision to the adult child
+and calls nobody outside the house until they answer.
+
+**The ledger** (`coverages`) replaces the surcharge. A courtesy day is recorded as
+`paid: false, amount: 0, owed_back_to: <the person who covered>`, and
+`favours_owed_to` is what the next gap is filled from first. Money changes hands
+with an agency, never with the neighbour.
+
+**The card** carries the scope boundaries (`Andar:` / `Nahi:`) and travels with a
+vCard of the worker, so the parent can read the name at the intercom or save the
+number without typing it. The card is only sent when the message is actually
+delivered, never while it is held for the wake window.
+
 ## Routes
 
 `POST /v1/requests`, `POST /v1/requests/voice`, `GET /v1/requests/{id}`,
@@ -179,9 +212,26 @@ Households and the morning:
 substitutes in one call), `GET /v1/households/{id}`, `POST /v1/shifts` (creates the
 shift and verifies the worker immediately), `GET /v1/shifts/{id}` (with events and
 messages), `POST /v1/shifts/{id}/pulse`, `POST /v1/shifts/{id}/delay`,
-`POST /v1/admin/tick` (everything due right now).
+`POST /v1/admin/tick` (the docket, any leave, then the morning, in one call).
+
+The rhythm and the network:
+
+`POST|GET /v1/households/{id}/dockets` (the recurring rhythm, with heavy days),
+`POST|GET /v1/households/{id}/coverage-rules` (the dependency matrix),
+`POST /v1/households/{id}/leaves` (records a leave and applies it immediately:
+cover, shift the dependents, tell the right people), `GET /v1/households/{id}/week`
+(the coming week with leave and gaps marked), `GET /v1/households/{id}/today`,
+`GET /v1/households/{id}/ledger` (coverages and favours owed).
 
 ## Verified
+
+* `tests/test_docket.py`: six scenarios: a week materialised from the rhythm with
+  Wednesday heavier and Sunday empty and a second run creating nothing; a bartan
+  leave that shifts the cook's scope to cooking vessels only; courtesy coverage
+  recorded as a debt with zero rupees; a five day village trip that asks the child
+  before any agency is called, and books one when the child has allowed it; one
+  held card with a contact attachment that arrives only when the window opens; and
+  the week view showing leave and gaps
 
 * `tests/test_coordination.py`: nine scenarios, all offline: the polite haan, vague
   delays, worker lock-in with the parent card held to the wake window, an agency
