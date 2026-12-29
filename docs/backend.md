@@ -1,5 +1,9 @@
 # sayhitobai backend
 
+> The western market is a different problem, not a translation: see
+> [`climate/`](../climate/README.md) for the culture, the weather, the labour
+> law, the fourteen new problems and the backend deltas they imply.
+
 Domestic help coordination for desi households. A household says what it needs,
 in its own language. The service calls the local centres around them, gets a firm
 yes with a name and a time, and sends one WhatsApp message with who is coming,
