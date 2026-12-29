@@ -34,9 +34,10 @@ a badli who arrives without context, and a regular who must not lose her place.
 bartan before cooking, pocha after both, the aya on her own clock.
 **build:** the dependency matrix that already exists: one person's delay moves the others, and the household is told once, not four times.
 
-### p9 · the number the bai sees
-the system places the call, not the household: the consumer never dials, and never gets dialled by her own assistant. but the worker should see a stable, recognisable number rather than a new one every time.
-**build:** one number provisioned per household and kept stable, one outbound ladder from it, and a hard rule that the household is messaged, never called, by us.
+### p9 · the number the bai sees, and the callback that comes back
+the system places the call, not the household: the consumer never dials and is never dialled by her own assistant. but the bai needs a number she recognises, and the household should not have to hand over her personal one to get it.
+**build:** a **dedicated hosted number per consumer** (a heyphony did). outbound calls go out from it, so the bai always sees the same number. inbound calls to it are **forwarded to the end user**, so a callback reaches her on her own phone without the bai ever seeing it, and we hold the hosted number and the forwarding rule rather than her raw number.
+**the gap this creates:** a forwarded callback is invisible to us in content. we see the cdr (a call came in at 09:12, lasted 40 seconds) but not what was said, so the ladder must not assume silence means nobody called back. ask the household what was agreed, or hand the callback back to us to place.
 
 ### p10 · the elderly user's comprehension
 one message, her script, her language, no jargon, no amount she did not agree to.

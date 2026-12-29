@@ -1,12 +1,12 @@
 # 07 · open questions
 
-eleven decisions that shape the build, each with the default i would take so work can continue either way.
+twelve decisions that shape the build, each with the default i would take so work can continue either way.
 
 1. **first city?**
    default: **delhi ncr** (noida, gurgaon, ghaziabad). the centre requirements already assume society, tower and flat conventions, and the density of both households and workers is highest there.
 
 2. **whose number do the calls come from?**
-   default: **ours, one number provisioned per household and kept stable**, because the system places the call and the consumer never dials. the number is per household so the bai sees the same caller every morning.
+   default: **a dedicated hosted number per consumer** (heyphony), because the system places the call, the bai needs one stable number, and the household should not hand us her personal one. inbound calls to that number are forwarded to the end user, so callbacks reach her directly and we never hold the raw number.
 
 3. **saved numbers or centres first?**
    default: **saved numbers first, always.** the centres exist for the days the saved numbers fail, and the ladder should reflect that.
@@ -34,3 +34,6 @@ eleven decisions that shape the build, each with the default i would take so wor
 
 11. **when is the person who configured the household told?**
     default: **no-coverage, a rate change, a replacement needing approval, a missed routine.** everything else stays quiet: the card goes to the person in the house, and the configurer gets a summary only if they ask for one.
+
+12. **what happens when a forwarded callback is missed?**
+    default: **the cdr tells us one came in, and we ask.** the household can reply "she said 10 baje" or tap once to have us place the callback ourselves. we never assume a silent morning means nobody rang back.
