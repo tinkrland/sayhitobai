@@ -40,7 +40,7 @@ voice note (indic) -> need -> provider ladder -> calls -> confirmed -> card + ca
 * **`app/calling`**: add a `request` intake step in front of the goal, so a need can be built from a voice note rather than from a structured booking.
 * **`app/coordination/notify.py`**: the card gains a gate block (already there), a rate line, and an optional voice note in the household's language. nothing about amounts she did not agree to.
 * **`app/coordination/shifts.py`**: after confirmation, write the appointment to the calendar; keep the pulse/retry/cascade untouched.
-* **caller id and callbacks**: one **dedicated hosted number per consumer** (heyphony did). outbound calls are placed from it, so the bai sees the same number every morning. inbound calls to it are forwarded to the end user, so a callback lands on her phone and her personal number never reaches us: we store the hosted number and the forwarding reference, not the raw number. the cdr tells us a callback happened even when we cannot hear it.
+* **caller id and callbacks**: one **turnkey voip number per household, in the household's name** (heyphony), portable if they leave. outbound calls are placed from it, so the bai sees the same number every morning. inbound calls to it are forwarded to the end user, so a callback lands on her phone and her personal number never reaches us: we store the hosted number and the forwarding reference, not the raw number. the cdr tells us a callback happened even when we cannot hear it.
 * **`app/languages.py`**: household language for the card, worker language for the call, already implemented with the borrowed-voice note.
 
 ## new routes

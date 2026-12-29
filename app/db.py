@@ -333,6 +333,7 @@ def connect(path: str | None = None) -> sqlite3.Connection:
 
 def init_db(conn: sqlite3.Connection) -> None:
     conn.executescript(SCHEMA)
+    conn.executescript(SCHEMA_V2)
     _add_missing_columns(conn)
 
 
@@ -392,3 +393,83 @@ def loads(raw: str | None, fallback):
 
 def dumps(value) -> str:
     return json.dumps(value, ensure_ascii=False)
+
+# ---------------------------------------------------------------------------
+# The household surface: the number it keeps, who is told what, the calendar,
+# and the record of a disagreement. Everything above is the coordination loop;
+# everything below is what makes it usable by a household rather than a test.
+# ---------------------------------------------------------------------------
+
+SCHEMA_V2 = """
+CREATE TABLE IF NOT EXISTS numbers (
+    id TEXT PRIMARY KEY,
+    household_id TEXT NOT NULL,
+    e164 TEXT NOT NULL UNIQUE,
+    provider TEXT NOT NULL DEFAULT 'heyphony',
+    provider_ref TEXT NOT NULL DEFAULT '',
+    forward_to TEXT NOT NULL DEFAULT '',
+    forward_mode TEXT NOT NULL DEFAULT 'always',
+    status TEXT NOT NULL DEFAULT 'active',
+    owned_by TEXT NOT NULL DEFAULT 'household',
+    transferable INTEGER NOT NULL DEFAULT 1,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_numbers_household ON numbers(household_id);
+
+CREATE TABLE IF NOT EXISTS call_events (
+    id TEXT PRIMARY KEY,
+    number_id TEXT NOT NULL,
+    household_id TEXT NOT NULL,
+    direction TEXT NOT NULL,
+    from_e164 TEXT NOT NULL DEFAULT '',
+    to_e164 TEXT NOT NULL DEFAULT '',
+    started_at TEXT NOT NULL,
+    duration_s INTEGER NOT NULL DEFAULT 0,
+    forwarded INTEGER NOT NULL DEFAULT 0,
+    provider_call_id TEXT NOT NULL DEFAULT '',
+    raw TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS idx_call_events_household ON call_events(household_id);
+
+CREATE TABLE IF NOT EXISTS notify_policies (
+    household_id TEXT PRIMARY KEY,
+    card_to_role TEXT NOT NULL DEFAULT 'parent',
+    decisions_to_role TEXT NOT NULL DEFAULT 'child',
+    quiet_start TEXT NOT NULL DEFAULT '21:00',
+    quiet_end TEXT NOT NULL DEFAULT '07:30',
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS calendar_events (
+    id TEXT PRIMARY KEY,
+    household_id TEXT NOT NULL,
+    request_id TEXT NOT NULL DEFAULT '',
+    shift_id TEXT NOT NULL DEFAULT '',
+    uid TEXT NOT NULL UNIQUE,
+    summary TEXT NOT NULL,
+    starts_at TEXT NOT NULL,
+    ends_at TEXT NOT NULL,
+    location TEXT NOT NULL DEFAULT '',
+    description TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_calendar_household ON calendar_events(household_id);
+
+CREATE TABLE IF NOT EXISTS disputes (
+    id TEXT PRIMARY KEY,
+    household_id TEXT NOT NULL,
+    request_id TEXT NOT NULL DEFAULT '',
+    shift_id TEXT NOT NULL DEFAULT '',
+    kind TEXT NOT NULL,
+    raised_by TEXT NOT NULL,
+    detail TEXT NOT NULL DEFAULT '',
+    agreed_amount REAL,
+    claimed_amount REAL,
+    status TEXT NOT NULL DEFAULT 'open',
+    resolution TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL,
+    resolved_at TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS idx_disputes_household ON disputes(household_id);
+"""

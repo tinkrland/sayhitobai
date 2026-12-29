@@ -6,7 +6,7 @@ twelve decisions that shape the build, each with the default i would take so wor
    default: **delhi ncr** (noida, gurgaon, ghaziabad). the centre requirements already assume society, tower and flat conventions, and the density of both households and workers is highest there.
 
 2. **whose number do the calls come from?**
-   default: **a dedicated hosted number per consumer** (heyphony), because the system places the call, the bai needs one stable number, and the household should not hand us her personal one. inbound calls to that number are forwarded to the end user, so callbacks reach her directly and we never hold the raw number.
+   default: **a turnkey voip number in the household's own name** (heyphony), because the system places the call, the bai needs one stable number, the household should not hand us her personal one, and they keep the number if they leave. inbound calls to that number are forwarded to the end user, so callbacks reach her directly and we never hold the raw number.
 
 3. **saved numbers or centres first?**
    default: **saved numbers first, always.** the centres exist for the days the saved numbers fail, and the ladder should reflect that.

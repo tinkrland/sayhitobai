@@ -242,6 +242,30 @@ replacement read exactly the same lines.
 `GET|POST /v1/providers`, `POST /v1/admin/followups/tick`, `GET /v1/outbox`,
 `GET /v1/languages`, `GET /health`.
 
+The household surface (the number it keeps, who is told what, the calendar, a
+disagreement):
+
+```
+POST   /v1/households/{id}/number        turnkey number in the household's name
+GET    /v1/households/{id}/number        the number and the last calls on it
+POST   /v1/numbers/{id}/forward          where a callback lands
+POST   /v1/numbers/{id}/transfer         the household leaves and keeps the number
+POST   /v1/webhooks/heyphony/cdr         call detail records, including missed callbacks
+GET    /v1/households/{id}/notify-policy who gets the card, who gets decisions
+PATCH  /v1/households/{id}/notify-policy
+POST   /v1/requests/{id}/calendar        the appointment, as an ics
+GET    /v1/households/{id}/calendar.ics
+POST   /v1/households/{id}/disputes      rate, scope, damage, no-show
+GET    /v1/households/{id}/disputes
+POST   /v1/disputes/{id}/resolve
+```
+
+Two rules these encode: the card goes to the person in the house and the person
+who configured it hears only about decisions (no coverage, a changed rate, a
+replacement to approve, a missed routine); and a missed forwarded callback is
+recorded from the cdr rather than read as silence, because we never hear its
+content.
+
 Households and the morning:
 
 `POST /v1/households` (household, parent and child contacts, saved workers and
