@@ -60,7 +60,7 @@ this folder is the problem space, written down before it becomes code. each file
 | --- | --- |
 | `01-culture.md` | rhythm vs appointment, presence, trust, money, elder care, the languages of one house |
 | `02-weather.md` | the indian seasons: monsoon, summer, fog, the festival calendar, village trips |
-| `03-labour-law.md` | dpdp consent from the parent, informal labour, police verification, care liability, and the payer's own consumer law |
+| `03-labour-law.md` | there is no employment paperwork here: police verification, a reference, dpdp consent from the parent, care liability, and the one foreign rule (the bill) |
 | `04-market.md` | indian supply, agencies, the society gate, and how a diaspora child actually finds us |
 | `05-problems.md` | fifteen problems the split creates, each with what we build |
 | `06-backend-deltas.md` | payer vs beneficiary, consent, evidence, billing, payouts, weekly summary, phases |

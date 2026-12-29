@@ -24,7 +24,7 @@ indian entity exporting services (zero rated with lut) versus a foreign entity w
 
 ### p6 · refund law versus worker pay
 the payer's consumer law allows cancellation; the worker did the work.
-**build:** cancellation policy per payer jurisdiction, work-done payouts that do not depend on the dispute, and the loss absorbed by us.
+**build:** a cancellation policy that matches the card's country, work-done payouts that never depend on the dispute, and the loss absorbed by us.
 
 ### p7 · timezones, worse than they look
 an approval needed at 10am ist is 12:30am in new york and 5am in london.

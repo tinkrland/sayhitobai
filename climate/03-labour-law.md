@@ -1,33 +1,47 @@
 # 03 · labour law
 
-two systems at once: india, where the work happens, and the payer's country, where the money and the customer are.
+india, where the work happens, and one thin line about the bill.
 
-## india: the parent is a data principal
+## there is no employment paperwork here
 
-the dpdp act 2023 is the constraint that shapes onboarding, and it is the one most products get wrong.
+no w-2, no paye, no schedule h, no 1099, no workers' comp, no dbs, no fcra, no bonding, no insurance regime. the domestic labour market is informal: cash, monthly, no contract, no pf, no employer of record. importing those categories would make the product foreign to its own market and invent obligations nobody here has.
 
-the parent is the data principal, not the child. paying for the service does not make the child her representative, and she cannot be silently opted in. so the first call to the parent has to include a short consent in her own language: what we record (arrival, the call, maybe a photo), why, who sees it, how long we keep it, and how to withdraw. a refusal must be honoured even though the child is paying, and the child must be told plainly that she said no.
+what actually exists, and what a worker record should hold:
+
+* **aadhaar or voter id**, and an address;
+* **police verification**, the character certificate from the local station, which a society or rwa may demand before she is allowed past the gate;
+* **a reference** from a household she already works for, which is the strongest document in this market and worth more than any certificate;
+* for cooks, sometimes a **medical or food-handling test**;
+* the **society gate register**, which is the real access log.
+
+**consequence:** identity, police verification, reference, gate details. nothing else. do not build a compliance gate for a market that has no compliance regime.
+
+## the parent is a data principal (dpdp 2023)
+
+this is the one rule that genuinely constrains the product. the parent is the data principal, not the child: paying for the service does not make the child her representative, and she cannot be silently opted in.
+
+so the first call to the parent includes a short consent in her own language: what we record (arrival, the call, maybe a photo), why, who sees it, how long we keep it, how to withdraw. a refusal is honoured even though the child is paying, and the child is told plainly that she said no.
 
 **consequence:** consent is a step in the call flow, not a checkbox in a signup. the honest version is also the version the child can defend to a sibling.
 
-## india: the work
+## the work
 
-* **informal labour.** no payroll, no contract, no pf. in a marketplace model the worker is not our employee; if we supply labour we are a contractor and agency rules apply. do not drift into employment by setting the price, the hours and the tools.
-* **police verification** is the local document of trust and often an rwa requirement. never claim one we did not run.
-* **care liability.** prompting a medicine is not administering it. the aya is not a nurse, the system must not give clinical instructions, and a care plan written by the family is not a prescription.
+* **informal labour.** the worker is not our employee in a marketplace model. do not drift into employment by setting the price, the hours and the tools, and do not pretend to be an agency we are not.
+* **police verification.** never claim one we did not run, and never imply the platform vetted someone the household found.
+* **care liability.** there is no registration regime for a home attendant here: no cqc, no state licensing, no care-worker register. our own rules govern, and they are stricter than the market: prompt a medicine, never administer it; the aya is not a nurse; the system gives no clinical instruction; the care plan is written by the family; escalate to the child before a hospital.
+* **money.** upi or cash. some states notify wages for domestic workers and enforcement is thin, so we publish the worker's rate anyway: it is the fair thing and the diaspora child asks.
 * **data location.** sarvam processes in india, a recording of a household is personal data, and the retention clock starts the moment a call ends.
 
-## the payer's country
+## the only foreign rule we touch
 
-* **consumer law** on the subscription: uk consumer contracts regulations, eu fourteen-day withdrawal, us state auto-renew and cancellation rules, and the ftc's click-to-cancel direction. cancelling must be as easy as subscribing.
-* **gdpr / uk gdpr** for the payer's own data, and for any audio that reaches our systems from the parent's household.
-* **payment rules** where the card is: sca/3ds in the uk and eu, chargebacks, refunds in the payer's currency.
+the subscription is billed to a card abroad, so the payer's consumer and payment rules govern the bill: cancellation in two taps, refunds, chargebacks, sca/3ds where the card is. that is billing. nothing about their employment, background-check or insurance regimes reaches the worker or the household.
 
 ## what we must never do
 
-* promise a police verification, an insurance cover or a background check we did not perform;
-* let the child read the parent's medical detail without the parent's consent;
-* sell an auto-renewing subscription that cannot be cancelled in two taps;
+* promise a police verification we did not run;
+* claim insurance cover we do not carry, or imply the household is covered;
+* let the child read the parent's medical detail without her consent;
+* sell a subscription that cannot be cancelled in two taps;
 * pass a cancellation loss to the worker;
 * imply we provide nursing or medical care;
 * move a parent's data abroad without saying so, in her language, first.
