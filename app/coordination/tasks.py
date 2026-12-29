@@ -77,6 +77,28 @@ def scope_task(shift: Shift, household: Household, language: CallLanguage, note:
                 language=language)
 
 
+ANCHOR_SCHEMA = {
+    "type": "object",
+    "additionalProperties": False,
+    "properties": {
+        "done": {"type": "boolean", "description": "was this routine actually done"},
+        "note": {"type": "string", "description": "one short line, their words"},
+    },
+    "required": ["done"],
+}
+
+
+def anchor_task(shift: Shift, household: Household, language: CallLanguage, what: str) -> dict:
+    goal = (
+        f"Ask {shift.worker_name} whether this was done: {what}. "
+        "It is a medical routine for the elder at home. One question, one answer."
+    )
+    success = "Whether it was done, and one line on why not if it was missed."
+    return task(goal, ANCHOR_SCHEMA, success,
+                notes="Do not scold. If it was missed, ask when it will be done.",
+                language=language)
+
+
 def _address(shift: Shift, household: Household) -> str:
     parts = [shift.notes or "", household.address or ""]
     return " ".join(part for part in parts if part).strip() or "the house"
@@ -130,6 +152,11 @@ SHORT_SCRIPTS = {
         "hi": "{name} दीदी, नमस्ते। बस पूछना था, आज {clock} बजे {where} आ रही हो ना?",
         "ta": "{name}, வணக்கம். இன்று {clock} மணிக்கு {where} வருகிறீர்களா?",
         "en": "Hi {name}, just checking: you are coming to {where} at {clock} today, right?",
+    },
+    "anchor": {
+        "hi": "{name} दीदी, {note} — हो गया? हाँ या नहीं।",
+        "ta": "{name}, {note} — முடிந்ததா? ஆம் அல்லது இல்லை.",
+        "en": "{name}, {note} — done? Yes or no.",
     },
     "scope": {
         "hi": "{name} दीदी, नमस्ते। आज थोड़ा बदलाव है: {note}। सिर्फ आज के लिए। ठीक है?",

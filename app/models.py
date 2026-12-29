@@ -219,6 +219,21 @@ class OutboxMessage(BaseModel):
 # --------------------------------------------------------------------------
 
 
+class ShiftMode(str, Enum):
+    task = "task"   # v1: an output, with a little flexibility
+    care = "care"   # v2: a clock, and somebody waiting on it
+
+
+class Anchor(BaseModel):
+    """One timed routine inside a care shift. 10:00 meds is not a suggestion."""
+
+    clock: str
+    what: str
+    kind: str = "routine"     # meds | mobility | meal | rest | hygiene | nebulizer | bp
+    hard: bool = True
+    meal_relation: str = ""   # before_food | after_food | empty_stomach
+
+
 class ContactRole(str, Enum):
     parent = "parent"      # on site, gets one clean message
     child = "child"        # pays, lives elsewhere, gets escalations only
@@ -261,6 +276,7 @@ class Household(BaseModel):
     city: str = ""
     timezone: str = "Asia/Kolkata"
     language: str = "hi-IN"
+    region: str = ""             # bengal, odisha, assam: the rest default follows it
     # never | ask | always. A stranger for one morning is normal; for a week it
     # is a loyalty problem the adult child has to decide.
     agency_fallback: str = "ask"
@@ -312,6 +328,15 @@ class Shift(BaseModel):
     service: str = ""
     scope_includes: list[str] = Field(default_factory=list)
     scope_excludes: list[str] = Field(default_factory=list)
+    mode: str = ShiftMode.task.value
+    end_clock: str = ""
+    anchors: list[Anchor] = Field(default_factory=list)
+    anchor_checked: list[str] = Field(default_factory=list)
+    rest_included: bool = False
+    rest_clock: str = ""
+    rest_hours: float = 0.0
+    lunch_at_house: bool = False
+    awake_watch: bool = False
     coverage_for: str = ""       # the worker whose leave this shift covers
     courtesy: bool = False       # a favour, not an invoice
     created_at: str = ""
@@ -343,9 +368,21 @@ class Docket(BaseModel):
     worker_name: str = ""
     worker_phone: str = ""
     worker_role: str = ""            # bartan_bai, cook, aya, bai
+    mode: str = ShiftMode.task.value
     days: list[int] = Field(default_factory=list)   # 0=Mon .. 6=Sun
     start_clock: str = "07:00"
+    end_clock: str = ""
     duration_hours: float = 1.5
+    # v1: this chore cannot start until that one is done (bartan before cooking)
+    after_service: str = ""
+    # v2: the clock, the routines, and the household's own terms
+    anchors: list[Anchor] = Field(default_factory=list)
+    rest_included: bool = False
+    rest_clock: str = ""
+    rest_hours: float = 0.0
+    lunch_at_house: bool = False
+    awake_watch: bool = False
+    region: str = ""
     scope: str = ""
     scope_includes: list[str] = Field(default_factory=list)
     scope_excludes: list[str] = Field(default_factory=list)

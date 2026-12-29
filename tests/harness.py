@@ -34,11 +34,16 @@ class RuleSarvam:
 
     async def complete_json(self, system: str, user: str) -> dict:
         kind = "verify"
-        for candidate in ("verify", "pulse", "arrival", "scope"):
+        for candidate in ("verify", "pulse", "arrival", "scope", "anchor"):
             if f"CALL KIND: {candidate}" in user:
                 kind = candidate
         said = user.split("THEY JUST SAID:", 1)[-1].lower()
 
+        if kind == "anchor":
+            if "nahi di" in said or "nahi kiya" in said:
+                return {"say": "theek hai", "closing": True,
+                        "captured": {"done": False, "note": "abhi deti hoon"}}
+            return {"say": "haan", "closing": True, "captured": {"done": True}}
         if kind == "scope":
             return {"say": "theek hai", "closing": True,
                     "captured": {"understood": True, "will_do": True}}

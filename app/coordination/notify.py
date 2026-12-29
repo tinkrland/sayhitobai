@@ -83,8 +83,38 @@ def _gate_lines(shift: Shift) -> str:
     return f"Phone: {shift.worker_phone or 'centre se pooch lein'}\nReference: {reference}"
 
 
+def care_card(shift: Shift, household: Household, contact: Contact) -> str:
+    """The long shift written out: window, routines, and the house's own terms.
+
+    Every household runs this differently, so the card is where the difference
+    lives. A regular aya and a last-minute replacement read the same lines.
+    """
+    from ..care import policy as care
+
+    name = shift.substitute_name or shift.worker_name
+    lines = care.terms(shift)
+    hindi = contact.language.startswith("hi")
+    head = "*Aaj ka aya shift set hai* ✅" if hindi else "*Today's aya shift is set* ✅"
+    body = [head, f"{name} · {lines['window']}", _gate_lines(shift)]
+    body.append("Routine:" if hindi else "Routine:")
+    body.extend(f"  {item}" for item in lines["anchors"])
+    if lines["rest"]:
+        body.append(("Aaram: " if hindi else "Break: ") + lines["rest"])
+    body.append(
+        f"Poora shift: {shift.duration_hours:g} ghante" if hindi
+        else f"Full shift: {shift.duration_hours:g} hours"
+    )
+    body.append(
+        "Security ko yeh naam aur number bata dijiye." if hindi
+        else "Please give this name and number at the gate."
+    )
+    return "\n".join(body)
+
+
 def parent_card(shift: Shift, household: Household, contact: Contact) -> str:
     """The one message the parent gets. Readable, and enough for the gate."""
+    if (shift.mode or "task") == "care":
+        return care_card(shift, household, contact)
     name = shift.substitute_name or shift.worker_name
     clock = shift.eta_at and _clock_of(shift.eta_at, household.timezone) or shift.arrival_clock
     if contact.language.startswith("hi"):
@@ -156,6 +186,11 @@ def child_alert(shift: Shift, household: Household, contact: Contact, kind: str,
         return (
             f"{head}\nThe person changed. {name} is coming instead.\n"
             f"{_gate_lines(shift)}\nReason: {detail.get('reason') or 'substitute'}."
+        )
+    if kind == "anchor_missed":
+        return (
+            f"{head}\nMissed routine: {detail.get('anchor')}.\n"
+            f"{name} was asked and said it was not done. Worth a call."
         )
     if kind == "coverage_needs_approval":
         return (

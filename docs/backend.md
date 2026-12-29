@@ -196,6 +196,38 @@ vCard of the worker, so the parent can read the name at the intercom or save the
 number without typing it. The card is only sent when the message is actually
 delivered, never while it is held for the wake window.
 
+## v1 and v2: two shapes of work, two sets of rules
+
+v1 chores bend, v2 care shifts do not. The difference is in the data, not in a
+setting somewhere.
+
+| | v1 task shift | v2 care shift |
+| --- | --- | --- |
+| length | 1 to 2.5 hours | 6 to 12 hours, end clock required |
+| unit | an output: bartan, jharu, pocha, a meal | a window with routines inside it |
+| timing | flexible, as long as dependencies line up | hard anchors: bed, tea, meds, mobility, meals |
+| chase | 06:30 pulse, 06:45 retry, 07:00 cascade | 06:00 pulse, 06:25 retry, 06:45 cascade, so a replacement can still arrive |
+| arrival | checked 15 minutes in | checked 10 minutes in, then every routine is checked |
+| terms | scope includes and excludes | plus lunch at the house, the post-lunch rest, or continuous awake watch |
+
+**v1 dependency ordering** (`docket.after_service`): cooking is written after
+bartan, and when bartan runs late the planner moves cooking instead of letting
+two people collide in one kitchen. The move is recorded as an event with
+`moved_from`, so nobody has to guess why the time changed.
+
+**v2 anchors** (`anchors`) are the medical routines, each with a clock. `tick`
+checks them during the shift: the aya is asked whether the 10:00 medicine and
+nebulizer happened, and a "no" reaches the adult child immediately, once per
+routine. This is the part that a chore app cannot do at all.
+
+**v2 terms** cannot be assumed. `problems_for` refuses a care docket that has no
+end clock, no anchors, a length outside 6 to 12 hours, an anchor outside the
+shift, or no answer on lunch and rest. Where the household says nothing, the
+region answers: Bengal, Odisha and Assam default to lunch at the house plus one
+hour of post-lunch rest at 14:00, and the response says which default was applied.
+Every card then writes the terms out in full, so a regular aya and a last-minute
+replacement read exactly the same lines.
+
 ## Routes
 
 `POST /v1/requests`, `POST /v1/requests/voice`, `GET /v1/requests/{id}`,
@@ -221,9 +253,19 @@ The rhythm and the network:
 `POST /v1/households/{id}/leaves` (records a leave and applies it immediately:
 cover, shift the dependents, tell the right people), `GET /v1/households/{id}/week`
 (the coming week with leave and gaps marked), `GET /v1/households/{id}/today`,
-`GET /v1/households/{id}/ledger` (coverages and favours owed).
+`GET /v1/households/{id}/ledger` (coverages and favours owed),
+`GET /v1/households/{id}/care` (the v2 shifts with their anchors and terms).
+
+A care docket is refused with `422` and a list of `problems` until its clock,
+anchors and rest terms are settled.
 
 ## Verified
+
+* `tests/test_care.py`: six scenarios: a care shift that cannot be created until
+  its clock, anchors and rest terms are settled; regional rest defaults for
+  Bengal, Odisha and Assam; care chased two hours ahead and checked ten minutes
+  in; a missed 10:00 medicine reaching the child once; the card writing out the
+  window, routines and rest; and cooking reordered around a late bartan
 
 * `tests/test_docket.py`: six scenarios: a week materialised from the rhythm with
   Wednesday heavier and Sunday empty and a second run creating nothing; a bartan

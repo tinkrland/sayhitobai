@@ -23,6 +23,7 @@ from .calling.plan import build_task
 from .calling.rail import CallRail, HttpRail, NullRail, SimulatedRail
 from .config import Settings, load_settings
 from .coordination import shifts as shift_ops
+from .care import policy as care_policy
 from .docket import coverage as coverage_ops
 from .docket import planner as docket_planner
 from .docket import scheduler as docket_scheduler
@@ -76,19 +77,31 @@ class HouseholdIn(BaseModel):
     city: str = ""
     timezone: str = "Asia/Kolkata"
     language: str = "hi-IN"
+    region: str = ""
+    agency_fallback: str = "ask"
     contacts: list[ContactIn] = []
     workers: list[WorkerIn] = []
 
 
 class DocketIn(BaseModel):
     id: str | None = None
+    mode: str = "task"
     service: str = "bartan"
     worker_name: str = ""
     worker_phone: str = ""
     worker_role: str = ""
     days: list[int] = []
     start_clock: str = "07:00"
+    end_clock: str = ""
     duration_hours: float = 1.5
+    after_service: str = ""
+    anchors: list[dict] = []
+    rest_included: bool = False
+    rest_clock: str = ""
+    rest_hours: float = 0.0
+    lunch_at_house: bool = False
+    awake_watch: bool = False
+    region: str = ""
     scope: str = ""
     scope_includes: list[str] = []
     scope_excludes: list[str] = []
@@ -383,8 +396,20 @@ def create_app(
         household = repo.get_household(conn, household_id)
         if household is None:
             raise HTTPException(status_code=404, detail="unknown household")
-        docket = repo.upsert_docket(conn, {"household_id": household_id, **payload.model_dump()})
-        return docket.model_dump()
+        values = payload.model_dump()
+        applied: dict = {}
+        if values.get("mode") == "care":
+            # Where nothing was said about lunch and rest, the region answers.
+            if not values.get("rest_included") and not values.get("awake_watch"):
+                defaults = care_policy.regional_default(values.get("region") or household.region)
+                if defaults:
+                    values.update(defaults)
+                    applied = defaults
+            problems = care_policy.problems_for(values)
+            if problems:
+                raise HTTPException(status_code=422, detail={"problems": problems})
+        docket = repo.upsert_docket(conn, {"household_id": household_id, **values})
+        return {**docket.model_dump(), "regional_default_applied": applied}
 
     @app.get("/v1/households/{household_id}/dockets")
     async def list_dockets(household_id: str) -> dict:
@@ -415,6 +440,23 @@ def create_app(
             sarvam=sarvam, sender=sender, settings=settings,
         )
         return {"leave": leave.model_dump(), "report": report}
+
+    @app.get("/v1/households/{household_id}/care")
+    async def care_view(household_id: str) -> dict:
+        """v2 on its own page: the long shifts, their anchors and their terms."""
+        household = repo.get_household(conn, household_id)
+        if household is None:
+            raise HTTPException(status_code=404, detail="unknown household")
+        shifts = [s for s in repo.list_household_shifts(conn, household_id)
+                  if (s.mode or "task") == "care"]
+        return {
+            "household_region": household.region,
+            "dockets": [d.model_dump() for d in repo.list_dockets(conn, household_id)
+                        if (d.mode or "task") == "care"],
+            "shifts": [
+                {**s.model_dump(), "terms": care_policy.terms(s)} for s in shifts
+            ],
+        }
 
     @app.get("/v1/households/{household_id}/week")
     async def week(household_id: str) -> dict:
@@ -590,6 +632,7 @@ def shift_payload(conn: sqlite3.Connection, shift_id: str) -> dict:
         raise HTTPException(status_code=404, detail="unknown shift")
     return {
         "shift": shift.model_dump(),
+        "terms": care_policy.terms(shift) if (shift.mode or "task") == "care" else None,
         "events": repo.list_shift_events(conn, shift_id),
         "messages": [m.model_dump() for m in repo.list_shift_outbox(conn, shift_id)],
     }

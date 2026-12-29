@@ -21,7 +21,8 @@ from zoneinfo import ZoneInfo
 from .. import repository as repo
 from .commitment import assess, classify, drift_eta
 from ..languages import call_language
-from ..models import ContactRole, Household, Shift, ShiftStatus
+from ..care import policy as care
+from ..models import ContactRole, Household, Shift, ShiftMode, ShiftStatus
 from . import notify
 from . import tasks as short_tasks
 
@@ -59,9 +60,21 @@ def _local(service_date: str, clock: str, zone: str) -> datetime:
     return datetime(day.year, day.month, day.day, hour, minute, tzinfo=notify.tz(zone))
 
 
-def plan_times(service_date: str, arrival_clock: str, zone: str) -> dict:
-    """When to pulse, retry, escalate and check arrival, all in UTC."""
+def plan_times(service_date: str, arrival_clock: str, zone: str, mode: str = "task") -> dict:
+    """When to pulse, retry, escalate and check arrival, all in UTC.
+
+    A care shift is chased earlier and checked sooner: somebody is in bed
+    waiting, and a replacement still has to be able to reach the house.
+    """
     arrival = _local(service_date, arrival_clock, zone)
+    if mode == ShiftMode.care.value:
+        pulse = arrival - timedelta(minutes=care.CARE_PULSE_LEAD_MIN)
+        return {
+            "pulse_at": _iso(pulse),
+            "pulse_retry_at": _iso(pulse + timedelta(minutes=care.CARE_RETRY_AFTER_MIN)),
+            "escalate_at": _iso(pulse + timedelta(minutes=care.CARE_ESCALATE_AFTER_MIN)),
+            "checkin_at": _iso(arrival + timedelta(minutes=care.CARE_CHECKIN_AFTER_MIN)),
+        }
     pulse = _local(service_date, PULSE_CLOCK, zone)
     # An early shift cannot be pulsed after it starts: pull the pulse forward.
     if pulse >= arrival - timedelta(minutes=45):
@@ -125,6 +138,7 @@ async def _short_call(conn, shift, household, kind, phone, rail_for, sarvam) -> 
         "pulse": short_tasks.pulse_task,
         "arrival": short_tasks.arrival_task,
         "scope": lambda s, h, lang: short_tasks.scope_task(s, h, lang, s.scope),
+        "anchor": lambda s, h, lang: short_tasks.anchor_task(s, h, lang, s.scope),
     }[kind]
     item = builder(shift, household, language)
     agent = short_tasks.ShortCallAgent(
@@ -158,15 +172,28 @@ async def create_shift(
     request_id: str | None = None,
     now: datetime | None = None,
     verify: bool = True,
+    mode: str = "task",
+    end_clock: str = "",
+    anchors: list | None = None,
+    rest: dict | None = None,
 ) -> Shift:
     """A booking becomes a shift with a pulse schedule, then the worker is verified."""
     now = now or datetime.now(UTC)
     zone = household.timezone or "Asia/Kolkata"
     arrival_clock = (booking.arrival_time or "09:00")[:5]
-    times = plan_times(booking.service_date, arrival_clock, zone)
+    rest = rest or {}
+    times = plan_times(booking.service_date, arrival_clock, zone, mode)
     shift = repo.insert_shift(conn, {
         "request_id": request_id or getattr(booking, "request_id", None),
         "household_id": household.id,
+        "mode": mode,
+        "end_clock": end_clock,
+        "anchors": anchors or [],
+        "rest_included": rest.get("rest_included", False),
+        "rest_clock": rest.get("rest_clock", ""),
+        "rest_hours": rest.get("rest_hours", 0),
+        "lunch_at_house": rest.get("lunch_at_house", False),
+        "awake_watch": rest.get("awake_watch", False),
         "service_date": booking.service_date,
         "arrival_at": _iso(_local(booking.service_date, arrival_clock, zone)),
         "arrival_clock": arrival_clock,
@@ -341,6 +368,37 @@ async def cascade(
     await _tell_child(conn, shift, household, "dropped", sender, now,
                       {"reason": reason, "tried": ", ".join(tried)})
     return shift
+
+
+async def anchor_check(
+    conn, shift: Shift, household: Household, *, rail_for, sarvam=None, sender=None,
+    now: datetime | None = None,
+) -> bool:
+    """A medicine at 10:00 is not a suggestion: check the routine, not just arrival."""
+    now = now or datetime.now(UTC)
+    local = now.astimezone(notify.tz(household.timezone))
+    if local.date().isoformat() != shift.service_date:
+        return False
+    anchor = care.anchor_due(shift, local)
+    if anchor is None:
+        return False
+
+    checked = list(shift.anchor_checked or []) + [anchor.clock]
+    repo.update_shift(conn, shift.id, anchor_checked=checked)
+    what = f"{anchor.clock} {anchor.what}"
+    phone = shift.worker_phone
+    if not phone:
+        return False
+
+    probe = shift.model_copy(update={"scope": what})
+    envelope = await _short_call(conn, probe, household, "anchor", phone, rail_for, sarvam)
+    done = (envelope.get("result") or {}).get("done")
+    repo.add_shift_event(conn, shift.id, "anchor_checked", {
+        "clock": anchor.clock, "what": anchor.what, "kind": anchor.kind, "done": done,
+    })
+    if done is False:
+        await _tell_child(conn, shift, household, "anchor_missed", sender, now, {"anchor": what})
+    return True
 
 
 async def arrival_check(
@@ -586,6 +644,14 @@ async def _advance(conn, shift, household, *, rail_for, sarvam, sender, now, rep
                                   sender=sender, now=now, reason="unanswered at 07:00")
             report["cascaded"].append(shift.id)
             continue
+
+        if shift.mode == ShiftMode.care.value and shift.status in {
+            ShiftStatus.confirmed.value, ShiftStatus.arrived.value, ShiftStatus.tentative.value
+        }:
+            if await anchor_check(conn, shift, household, rail_for=rail_for, sarvam=sarvam,
+                                  sender=sender, now=now):
+                report.setdefault("anchors_checked", []).append(shift.id)
+                continue
 
         if _due(shift.checkin_at, now) and shift.status in {
             ShiftStatus.confirmed.value, ShiftStatus.tentative.value

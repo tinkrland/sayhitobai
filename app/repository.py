@@ -490,7 +490,8 @@ def upsert_household(conn: sqlite3.Connection, values: dict) -> Household:
     else:
         conn.execute(
             """INSERT INTO households (id, name, address, short_address, area, city, timezone,
-                   language, agency_fallback, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)""",
+                   language, agency_fallback, region, created_at)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?)""",
             (
                 household_id,
                 values.get("name", ""),
@@ -501,6 +502,7 @@ def upsert_household(conn: sqlite3.Connection, values: dict) -> Household:
                 values.get("timezone", "Asia/Kolkata"),
                 values.get("language", "hi-IN"),
                 values.get("agency_fallback", "ask"),
+                values.get("region", ""),
                 now,
             ),
         )
@@ -638,7 +640,9 @@ SHIFT_COLUMNS = (
     "status", "eta_at", "substitute_name", "substitute_phone", "notes", "pulse_at",
     "pulse_retry_at", "escalate_at", "checkin_at", "verify_retry_at", "parent_notified_at",
     "child_notified_at", "docket_id", "service", "scope_includes", "scope_excludes",
-    "coverage_for", "courtesy", "created_at", "updated_at",
+    "mode", "end_clock", "anchors", "anchor_checked", "rest_included", "rest_clock",
+    "rest_hours", "lunch_at_house", "awake_watch", "coverage_for", "courtesy",
+    "created_at", "updated_at",
 )
 
 
@@ -674,6 +678,16 @@ def insert_shift(conn: sqlite3.Connection, values: dict) -> Shift:
         "service": values.get("service", ""),
         "scope_includes": dumps(values.get("scope_includes", [])),
         "scope_excludes": dumps(values.get("scope_excludes", [])),
+        "mode": values.get("mode", "task"),
+        "end_clock": values.get("end_clock", ""),
+        "anchors": dumps([a.model_dump() if hasattr(a, "model_dump") else a
+                          for a in (values.get("anchors") or [])]),
+        "anchor_checked": dumps(values.get("anchor_checked", [])),
+        "rest_included": int(bool(values.get("rest_included", False))),
+        "rest_clock": values.get("rest_clock", ""),
+        "rest_hours": float(values.get("rest_hours", 0) or 0),
+        "lunch_at_house": int(bool(values.get("lunch_at_house", False))),
+        "awake_watch": int(bool(values.get("awake_watch", False))),
         "coverage_for": values.get("coverage_for", ""),
         "courtesy": int(bool(values.get("courtesy", False))),
         "created_at": now,
@@ -696,7 +710,10 @@ def _shift(row) -> Shift:
     data = dict(row)
     data["scope_includes"] = loads(data.get("scope_includes"), [])
     data["scope_excludes"] = loads(data.get("scope_excludes"), [])
-    data["courtesy"] = bool(data.get("courtesy"))
+    data["anchors"] = loads(data.get("anchors"), [])
+    data["anchor_checked"] = loads(data.get("anchor_checked"), [])
+    for flag in ("courtesy", "rest_included", "lunch_at_house", "awake_watch"):
+        data[flag] = bool(data.get(flag))
     return Shift(**data)
 
 
@@ -774,8 +791,19 @@ def upsert_docket(conn: sqlite3.Connection, values: dict) -> Docket:
         values.get("worker_phone", ""),
         values.get("worker_role", ""),
         dumps(values.get("days", [])),
+        values.get("mode", "task"),
         values.get("start_clock", "07:00"),
+        values.get("end_clock", ""),
         float(values.get("duration_hours", 1.5)),
+        values.get("after_service", ""),
+        dumps([a.model_dump() if hasattr(a, "model_dump") else a
+               for a in (values.get("anchors") or [])]),
+        int(bool(values.get("rest_included", False))),
+        values.get("rest_clock", ""),
+        float(values.get("rest_hours", 0) or 0),
+        int(bool(values.get("lunch_at_house", False))),
+        int(bool(values.get("awake_watch", False))),
+        values.get("region", ""),
         values.get("scope", ""),
         dumps(values.get("scope_includes", [])),
         dumps(values.get("scope_excludes", [])),
@@ -786,16 +814,21 @@ def upsert_docket(conn: sqlite3.Connection, values: dict) -> Docket:
     if existing:
         conn.execute(
             """UPDATE dockets SET service = ?, worker_name = ?, worker_phone = ?, worker_role = ?,
-                   days = ?, start_clock = ?, duration_hours = ?, scope = ?, scope_includes = ?,
-                   scope_excludes = ?, heavy_days = ?, language = ?, active = ? WHERE id = ?""",
+                   days = ?, mode = ?, start_clock = ?, end_clock = ?, duration_hours = ?,
+                   after_service = ?, anchors = ?, rest_included = ?, rest_clock = ?,
+                   rest_hours = ?, lunch_at_house = ?, awake_watch = ?, region = ?, scope = ?,
+                   scope_includes = ?, scope_excludes = ?, heavy_days = ?, language = ?,
+                   active = ? WHERE id = ?""",
             (*payload, docket_id),
         )
     else:
         conn.execute(
             """INSERT INTO dockets (id, household_id, service, worker_name, worker_phone,
-                   worker_role, days, start_clock, duration_hours, scope, scope_includes,
+                   worker_role, days, mode, start_clock, end_clock, duration_hours,
+                   after_service, anchors, rest_included, rest_clock, rest_hours,
+                   lunch_at_house, awake_watch, region, scope, scope_includes,
                    scope_excludes, heavy_days, language, active, created_at)
-               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
             (docket_id, values["household_id"], *payload, utcnow()),
         )
     return get_docket(conn, docket_id)
@@ -807,7 +840,9 @@ def _docket(row) -> Docket:
     data["scope_includes"] = loads(data.get("scope_includes"), [])
     data["scope_excludes"] = loads(data.get("scope_excludes"), [])
     data["heavy_days"] = loads(data.get("heavy_days"), {})
-    data["active"] = bool(data.get("active"))
+    data["anchors"] = loads(data.get("anchors"), [])
+    for flag in ("rest_included", "lunch_at_house", "awake_watch", "active"):
+        data[flag] = bool(data.get(flag))
     return Docket(**data)
 
 
