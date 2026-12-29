@@ -1,83 +1,33 @@
 # 03 · labour law
 
-This is the file that decides what sayhitobai is allowed to be. Get it wrong and
-the product is a compliance incident with a nice interface.
+two systems at once: india, where the work happens, and the payer's country, where the money and the customer are.
 
-## The core question: employee or marketplace
+## india: the parent is a data principal
 
-Three postures, and we must pick one per market:
+the dpdp act 2023 is the constraint that shapes onboarding, and it is the one most products get wrong.
 
-1. **Marketplace.** We introduce households to independent workers. The worker
-   invoices the household. We take a fee. Risk: misclassification, and in the UK
-   the right-to-work duty now reaches platforms and supply chains (from 1 October
-   2026 the checks extend beyond direct employees).
-2. **Agency.** We employ or engage the worker and supply them to the household.
-   We carry payroll, insurance, sickness, replacement. Margin is thinner and the
-   obligations are real.
-3. **Software.** We sell scheduling and coordination to households who employ
-   directly. Lowest liability, lowest revenue per household, and the household
-   becomes the employer with the paperwork that implies.
+the parent is the data principal, not the child. paying for the service does not make the child her representative, and she cannot be silently opted in. so the first call to the parent has to include a short consent in her own language: what we record (arrival, the call, maybe a photo), why, who sees it, how long we keep it, and how to withdraw. a refusal must be honoured even though the child is paying, and the child must be told plainly that she said no.
 
-The engine is the same in all three. The difference is what we collect, what we
-keep, and what we refuse to do.
+**consequence:** consent is a step in the call flow, not a checkbox in a signup. the honest version is also the version the child can defend to a sibling.
 
-## United States
+## india: the work
 
-* A household worker paid above a threshold in cash wages in a year is a
-  **household employee**: the family owes Social Security and Medicare, files
-  Schedule H with the 1040, and issues a W-2. The 2026 threshold is $3,000; it
-  changes most years, so never hardcode it.
-* Control is what decides employee vs contractor: who sets hours, who supplies
-  equipment, who can fire. A platform that sets the schedule and the price is
-  arguing for employment.
-* **Workers' compensation** is state law and often required for domestic
-  employees; injury cover is not optional in practice.
-* **Background checks** are governed by the FCRA: written consent, a pre-adverse
-  action notice, a dispute window. A "we checked them" claim without that paper
-  trail is a lawsuit.
-* Home care for elders is state-licensed, and "companion" vs "personal care" is a
-  legal line, not a marketing one.
+* **informal labour.** no payroll, no contract, no pf. in a marketplace model the worker is not our employee; if we supply labour we are a contractor and agency rules apply. do not drift into employment by setting the price, the hours and the tools.
+* **police verification** is the local document of trust and often an rwa requirement. never claim one we did not run.
+* **care liability.** prompting a medicine is not administering it. the aya is not a nurse, the system must not give clinical instructions, and a care plan written by the family is not a prescription.
+* **data location.** sarvam processes in india, a recording of a household is personal data, and the retention clock starts the moment a call ends.
 
-## United Kingdom
+## the payer's country
 
-* **PAYE** once earnings pass the Lower Earnings Limit; pension auto-enrolment
-  applies to eligible workers.
-* **Right to work checks** for every worker, with a statutory excuse only if the
-  check was done properly and before the first day. From 1 October 2026 the duty
-  expands toward contractors, platforms and supply chains, which lands directly on
-  a marketplace model.
-* **DBS** checks: basic for most cleaning, enhanced with barred-list for care
-  roles. A DBS certificate belongs to the worker, not to us; we must not claim to
-  "hold" a check we have not seen and recorded.
-* **CQC registration** is required to provide personal care. A "companion who
-  helps with a bath" is regulated activity.
-* **Agency Workers Regulations** and working-time rules apply if we supply labour.
-* **GDPR**: lawful basis for ID documents, criminal record data (special
-  category), retention limits, and the right to erasure against a compliance
-  obligation to keep some of it.
+* **consumer law** on the subscription: uk consumer contracts regulations, eu fourteen-day withdrawal, us state auto-renew and cancellation rules, and the ftc's click-to-cancel direction. cancelling must be as easy as subscribing.
+* **gdpr / uk gdpr** for the payer's own data, and for any audio that reaches our systems from the parent's household.
+* **payment rules** where the card is: sca/3ds in the uk and eu, chargebacks, refunds in the payer's currency.
 
-## Germany and France, briefly
+## what we must never do
 
-* Germany: **Minijob** (geringfügige Beschäftigung) with the Minijob-Zentrale, and
-  a household tax deduction that makes declared work attractive. The state has
-  already solved the "why declare it" problem.
-* France: **CESU** plus a tax credit for household employment. Declared domestic
-  work is subsidised, which changes the sales pitch entirely: we are not selling
-  convenience, we are selling the paperwork.
-
-## What we must never become by accident
-
-* an employer of record because we set the price, the schedule and the tools;
-* a facilitator of undeclared cash work;
-* a holder of criminal-record data without a lawful basis and a retention clock;
-* the party who told a care worker to give a medicine;
-* the party who promised a DBS check, insurance cover or a right to work that was
-  never actually verified.
-
-## What the system must do about it
-
-A **compliance gate** that runs before a worker is ever offered to a household:
-identity, right to work (with expiry), background check (with consent record and
-date), insurance evidence, and market-specific extras. A worker whose document
-expires drops out of the bench automatically, with a warning to the operator, not
-a silent failure on the morning.
+* promise a police verification, an insurance cover or a background check we did not perform;
+* let the child read the parent's medical detail without the parent's consent;
+* sell an auto-renewing subscription that cannot be cancelled in two taps;
+* pass a cancellation loss to the worker;
+* imply we provide nursing or medical care;
+* move a parent's data abroad without saying so, in her language, first.

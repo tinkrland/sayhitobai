@@ -1,52 +1,33 @@
 # 07 · open questions
 
-Decisions that change the architecture, and that only the founder can make. Each
-one has a default I would pick, so work can continue either way.
+ten decisions that shape the build, each with the default i would take so work can continue either way.
 
-1. **Which western market first?**
-   Default: **UK**. English paperwork, one regulator culture, a large Indian
-   diaspora, and right-to-work duties that are explicit enough to build against.
-   The US is bigger but state-by-state on workers' comp and home-care licensing.
+1. **first indian city?**
+   default: **delhi ncr** (noida, gurgaon, ghaziabad). the centre requirements already assume society, tower and flat conventions, and the diaspora density per rupee of ops effort is highest there.
 
-2. **What are we: marketplace, agency, or software?**
-   Default: **marketplace with a compliance gate**, because it keeps us out of
-   payroll until the volume justifies an agency entity. If we take the care
-   vertical seriously, an agency (or a partnership with a registered provider) is
-   unavoidable.
+2. **first diaspora market?**
+   default: **us, then uk.** dollars, whatsapp, the largest paying cohort; the uk follows because the timezone is kinder to ops and the desi population is dense in three postcodes.
 
-3. **Do we sell v2 (care) in the west at all?**
-   Default: **not to non-diaspora households** until the care compliance layer
-   exists. Diaspora households with a long-shift aya are the exception, and even
-   there, medication prompting needs a written care plan.
+3. **who is the seller?**
+   default: **indian entity exporting services** (zero rated with lut), invoicing in usd. it matches the story we tell, and keeps labour and data law in one jurisdiction.
 
-4. **Do we keep the daily docket?**
-   Default: **yes**, for diaspora households and for India. It becomes one
-   frequency among five.
+4. **pricing shape?**
+   default: **monthly subscription per household** plus per-shift extras, with the worker's rate shown transparently. the subscription is what makes the weekly summary possible; the extras are where the diwali money is.
 
-5. **Worker-side language stack?**
-   Default: **Sarvam for Indic, one general multilingual STT/TTS for the rest**,
-   chosen per worker. The call layer already abstracts this behind the rail.
+5. **do we pay the worker, or the agency?**
+   default: **whoever we contracted.** worker directly by upi where we have a relationship, agency by invoice where we do not, cash through the agency where there is no account.
 
-6. **Who holds the keys?**
-   Default: **the household**, via one-time codes wherever the hardware allows,
-   with a lockbox as fallback and a full entry log. We never hold a physical key.
+6. **what if the parent refuses consent?**
+   default: **no service, and the child is told plainly.** no workaround, no "she agreed on the phone" when she did not.
 
-7. **Payments provider and currency?**
-   Default: **Stripe**, one account per market, invoices generated from the shift
-   record.
+7. **how much evidence?**
+   default: **arrival proof plus one voice note per shift**, photos only on deep cleans, retained 30 days. enough for trust, not a surveillance product.
 
-8. **Insurance posture?**
-   Default: **require it from the worker or the agency, verify the certificate,
-   and never imply cover we do not have.** Public liability plus a damage policy
-   per market.
+8. **what does the weekly summary contain?**
+   default: **who came, what was done, one line about the parent, one photo if we have consent.** sent in the payer's language, at the payer's morning.
 
-9. **Cameras?**
-   Default: **household opt-in, worker consent recorded, no recording by us, and
-   retention limits on any photo we store.**
+9. **do we sell aya care to diaspora parents now?**
+   default: **yes, as the flagship**, with a family-written care plan and the prompt-not-administer rule. it is why most children will pay, and the reason to be careful.
 
-10. **Does the reciprocity ledger survive?**
-    Default: **opt-in only.** It is a real feature for households that run that
-    way, and a wage violation for households that do not.
-
-Answer these and the delta list in `06-backend-deltas.md` becomes a build order
-rather than a menu.
+10. **who answers the child at 9pm et?**
+    default: **a human on whatsapp within 15 minutes** during a defined window, and an honest out-of-hours message otherwise. the payer's trust is built in that first reply, not in the product tour.

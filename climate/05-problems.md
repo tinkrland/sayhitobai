@@ -1,88 +1,63 @@
 # 05 · problems
 
-Fourteen new problems. Each one names why the Indian answer does not transfer, and
-what we build instead.
+fifteen problems created by the split, not by the west.
 
-### P1 · Cadence is weekly, not daily
-India: every morning is re-verified. West: a missed week means a dirty house for a
-fortnight, and the "morning pulse" is the wrong instrument.
-**Build:** docket frequency (weekly, fortnightly, monthly, seasonal with a start and
-end), and a day-before confirmation plus a two-hour reminder instead of a 06:30
-pulse.
+### p1 · three parties, one house
+the payer (abroad), the beneficiary (india), the worker (india). three clocks, two languages, two decision rights.
+**build:** payer and beneficiary as distinct contacts with distinct rules; the parent's card stays indic and zero-ui; the payer gets english or hinglish summaries.
 
-### P2 · The door has no guard
-India: the watchman checks a name against a number. West: nobody is at the door.
-**Build:** an access grant object (key, lockbox, smart lock, alarm code, concierge)
-with issuance, use, revocation and an entry log; a one-time code where the hardware
-allows; a photo-and-OTP identity check at the door as the fallback.
+### p2 · the parent may refuse
+she did not buy this. dpdp says she consents for herself, and her no outranks the child's card.
+**build:** a consent step on the first call, in her language, recorded with a timestamp, withdrawable, and an honest "your mother said no" to the child.
 
-### P3 · Employment classification
-India: cash, informal, no paperwork. West: employee vs contractor decides payroll,
-tax, insurance and liability.
-**Build:** a compliance gate before a worker is offered: identity, right to work
-with expiry, background check with consent, insurance evidence, market-specific
-extras. Expired document means off the bench, with an operator warning.
+### p3 · proof replaces presence
+the child cannot see the house, so "she came" is not evidence.
+**build:** arrival proof, a voice note from the worker in the parent's language, before and after photos on deep cleans, and a summary of the call that confirmed it.
 
-### P4 · Liability and damage
-India: the relationship absorbs breakage. West: it is a claim.
-**Build:** incident reports with photos and timestamps, a claim trail, and a policy
-per market (who is insured, what the excess is).
+### p4 · money crosses a border
+usd in, inr out, monthly in, weekly out, with a float.
+**build:** subscription billing in the payer's currency, a payout ledger in inr with upi references, and a reserve covering a month of payouts.
 
-### P5 · Identity at the door
-India: gate + family recognition. West: a stranger with a key.
-**Build:** verified worker profile with photo, a code the household can check, and
-an arrival proof that is not just "she says she is there".
+### p5 · who is the seller
+indian entity exporting services (zero rated with lut) versus a foreign entity with an indian ops partner.
+**build:** decide before the first customer; it fixes invoicing, refunds, tax and which regulator we answer to.
 
-### P6 · Language is reversed
-India: household Indic, worker Indic. West: household English, worker Polish or
-Portuguese.
-**Build:** two languages per shift, chosen per side; worker-side voice in their own
-language, household-side card in theirs. Sarvam stays for the Indian and diaspora
-side, not as the only stack.
+### p6 · refund law versus worker pay
+the payer's consumer law allows cancellation; the worker did the work.
+**build:** cancellation policy per payer jurisdiction, work-done payouts that do not depend on the dispute, and the loss absorbed by us.
 
-### P7 · Trust is a rating, not a relationship
-India: nine years, a favour owed. West: a rating, a repeat preference, and a
-platform guarantee.
-**Build:** keep "your cleaner" (preferred worker, not "a cleaner"), add ratings and
-a repeat-booking preference, and retire the reciprocity ledger to an opt-in for
-households that actually run that way.
+### p7 · timezones, worse than they look
+an approval needed at 10am ist is 12:30am in new york and 5am in london.
+**build:** a decision window per payer, quiet hours per contact, and batching: decisions go out at the payer's morning, not ours.
 
-### P8 · Weather cancels work
-India: rain delays, nothing else. West: snow, ice, storms, heat, smoke.
-**Build:** a weather event that can move many shifts at once, one message per
-household, and a force-majeure branch in the cancellation policy.
+### p8 · two languages, one shift
+parent hindi or tamil, child english or hinglish, worker the local language.
+**build:** language per contact, transliteration for payer-facing text, and voice notes in the parent's language rather than a message she will not read.
 
-### P9 · Elder care is regulated
-India: an aya, no regulator. West: personal care is a regulated activity, with
-registration, barred-list checks, care plans and medication rules.
-**Build:** do not sell v2 to non-diaspora western households until there is a care
-compliance layer: care plan, consent, staff registration, incident reporting. And
-never let the system instruct a medicine: prompt, do not administer.
+### p9 · the festival and monsoon calendar
+diwali is the year's peak; monsoon is the year's no-show season; the cook leaves for the village.
+**build:** a festival calendar in the docket, surge pricing for the payer, and monsoon mode that expects rebooking rather than treating it as failure.
 
-### P10 · Privacy and cameras
-India: cameras are normal and unremarked. West: recording consent, GDPR/CCPA,
-data minimisation, retention limits, and a worker who may refuse to be filmed.
-**Build:** a camera-and-consent field on the household, a retention policy on
-photos, and a worker-side preference that is respected, not overridden.
+### p10 · the society gate
+rwa rules, police verification documents, the watchman who needs a name and a number, tower and flat conventions.
+**build:** the gate block on every card, verification documents on the worker record, and society-level notes per household.
 
-### P11 · Travel time and density
-India: the bai walks the same three buildings. West: she drives 40 minutes for 90
-minutes of work.
-**Build:** geography-aware scheduling: cluster by postcode, price travel
-explicitly, and prefer a nearby worker over a better-rated distant one.
+### p11 · how the worker actually gets paid
+cash, a shared phone, sometimes no bank account, an agency commission on top.
+**build:** upi payout as the default, agency invoicing as the alternative, cash through the agency when needed, and a reference the worker can see.
 
-### P12 · Money is a flow
-India: cash at the end of the month. West: card on file, invoice, tip, cancellation
-fee, deposit, refund.
-**Build:** payments as a real flow with a policy engine, not a field on a booking.
+### p12 · trust in the platform
+the diaspora has been burned by "send money home" services. one bad week ends the subscription and the family group hears about it.
+**build:** a human to call in the payer's hours, a published refund policy, and evidence on every shift so the story is never "trust us".
 
-### P13 · The scope is written, not implied
-India: "bartan" is understood. West: what "clean" means is the complaint.
-**Build:** per-room checklists, before-and-after photos on the first clean, and a
-confirmation card that states house rules (shoes, pets, products, bathroom,
-kitchen, cameras).
+### p13 · the parent's household data
+audio, photos, arrival times: all personal data, all belonging to someone who did not sign up.
+**build:** purpose-limited collection, retention limits, access logs, and a withdrawal path that actually deletes.
 
-### P14 · Lone working and duty of care
-India: someone is usually home. West: the worker is alone in a sealed house.
-**Build:** a check-out at the end of the shift, a panic path that reaches a human,
-and an incident log. This is also the evidence that we took duty of care seriously.
+### p14 · the invisible parent, and churn
+if nothing is wrong, the child forgets us and cancels at renewal.
+**build:** a weekly summary in the payer's language: who came, what was done, one photo, one line about the parent. presence, not reporting.
+
+### p15 · care is the product they actually want, and the one with liability
+the aya for an ageing parent is why most diaspora children will pay at all, and it is the only part that can hurt someone.
+**build:** the v2 care shift stays, with a family-written care plan, prompt-not-administer rules, anchor checks, and an escalation path that reaches the child before it reaches a hospital.

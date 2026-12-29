@@ -1,57 +1,38 @@
 # 02 · weather
 
-The literal climate, because it changes both the work and the coordination.
+the indian calendar, because it decides demand, absence and price.
 
-## Demand is seasonal, not daily
+## demand is seasonal, not flat
 
-* Spring: deep clean, windows, oven, cupboards.
-* Summer: lawn, garden, exterior, gutters, air-conditioning filters.
-* Autumn: leaves, gutters again, before the frost.
-* Winter: snow clearing, salting, indoor deep clean, mould on window seals.
-* Year round: the weekly clean, which is the only genuinely recurring job.
+* **diwali**: the single biggest spike of the year. deep clean, curtains, cupboards, fans, the whole flat, booked weeks ahead.
+* **holi**: colour on every surface, a cleaning job the day after.
+* **navratri, ganesh chaturthi, durga puja, eid, christmas**: household-dependent peaks, and fasting changes cooking.
+* **wedding season (november to february)**: relatives staying, extra cooking, extra cleaning, the aya working longer days.
+* **exam season**: households want quiet and consistency, not substitutions.
+* **summer**: water tankers, longer pocha, shifts moved earlier, the aya's afternoon rest becoming non-negotiable.
 
-**Consequence:** a seasonal docket with a start and end date, and demand
-forecasting per postcode, because the same week in April and October are different
-businesses.
+**consequence:** a festival calendar in the docket, surge pricing for the payer, and a rule that a diwali deep clean is a different job from a weekly one, not a longer one.
 
-## Weather is a coordination event
+## monsoon is a coordination event
 
-Snow days, ice, storms, floods, heatwaves and wildfire smoke cancel and cluster
-jobs. The correct behaviour is a storm mode: bulk reschedule, tell everyone once,
-do not charge a cancellation fee for weather, and expect the next week to be
-double-loaded.
+no-shows because the lane is flooded, wet floors, damp and mould, clothes that will not dry, a pocha that becomes a different job. the worker does not call to cancel; she just does not come.
 
-**Consequence:** a weather event object that can move many shifts at once, with
-one message per household, and a cancellation policy that knows the difference
-between a no-show and a blizzard.
+**consequence:** monsoon mode expects rebooking rather than treating it as failure, and the card says the floor is wet so the parent is not surprised.
 
-## Daylight
+## delhi winter, and the rest
 
-A winter 08:00 start is dark, and a lone worker entering an empty house in the
-dark is a safety and insurance question. Winter windows are shorter; a 16:00
-finish in December is dusk.
+fog delays the commute by an hour, it is dark by six, floors are cold, the geyser and the room heater are in use. in the south, the opposite problem: heat, mosquitoes, and water.
 
-**Consequence:** the scheduling window is season-aware, and care shifts that end
-after dark need a check-out, not just a check-in.
+**consequence:** shift windows and travel buffers are season-aware per city, not per country.
 
-## The sealed house
+## the village trip
 
-Indian dust is daily because the windows are open. Western dust is weekly because
-the house is sealed, and the sealed house has its own problems: condensation and
-black mould on window seals, limescale from hard water on kettles and screens,
-dryer lint and vent blockage, HVAC filters, and humidity control in basements.
+the cook goes home for a week or two: a wedding, a harvest, a festival, a sick parent. this is not absenteeism, it is the calendar, and it is already modelled as leave plus coverage in trust order.
 
-Pollen season changes the job too: allergy protocols, no dry dusting, HEPA vacuum.
+**consequence:** keep it. it is the most indian thing in the codebase and the thing a western booking tool cannot express.
 
-**Consequence:** the checklist is climate-derived. A London flat, a Phoenix house
-and a Chennai flat need three different checklists for the same word "clean".
+## commute and density
 
-## Commute and density
+the bai walks. four to six flats within a kilometre, tower to tower, the same route for years. a worker who has to take an auto across the city loses two hours and one flat.
 
-The worker drives. Travel time between jobs is often unpaid, parking is a real
-cost, and a 90-minute job with a 40-minute drive is a bad job. Route density is
-the economics of the whole business.
-
-**Consequence:** geography is part of scheduling, not an afterthought. Cluster by
-postcode, price travel explicitly, and let the bench prefer a nearby person over a
-better-rated distant one.
+**consequence:** geography is scheduling. cluster by society and sector, and prefer the worker already in the building over the better one across town.

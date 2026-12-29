@@ -1,8 +1,9 @@
 # sayhitobai backend
 
-> The western market is a different problem, not a translation: see
-> [`climate/`](../climate/README.md) for the culture, the weather, the labour
-> law, the fourteen new problems and the backend deltas they imply.
+> The place is India; the customer is often the NRI diaspora. See
+> [`climate/`](../climate/README.md) for the Indian operating climate, the payer
+> abroad, money across the border, the law on both sides, and the backend deltas
+> the split implies.
 
 Domestic help coordination for desi households. A household says what it needs,
 in its own language. The service calls the local centres around them, gets a firm

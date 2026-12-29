@@ -1,67 +1,42 @@
 # 04 · market
 
-## Supply does not look like India's
+two markets, one product: supply in india, demand from the diaspora.
 
-There is no daily bartan bai network to plug into. Supply is:
+## supply does not look like a marketplace
 
-* **agencies and franchises** with 20 to 40 percent margins, their own vetting and
-  their own insurance, who treat us as a lead source and resent being compared;
-* **solo cleaners** who are booked solid, prefer their own clients, and answer
-  WhatsApp slowly;
-* **gig platforms** (Handy, TaskRabbit, Thumbtack) where the worker is a
-  marketplace participant with a rating, a calendar and a price;
-* **word of mouth**, which is still the biggest channel and the hardest to enter.
+there is no clean catalogue to plug into. supply is:
 
-**Consequence:** recruiting is the bottleneck, not demand. The bench is thin, so
-the cascade must be honest earlier: with two candidates, "we could not find
-anyone" is a normal outcome, not a failure.
+* **bais and cooks** found by word of mouth, booked solid, loyal to households rather than platforms, with a phone that is sometimes shared with a husband or a son;
+* **local service centres and agencies**, who say "kal kisi ko bhej denge" before they have spoken to anyone, and take a commission on top;
+* **society networks**: the rwa group, the watchman, the neighbour's bai's sister;
+* **the urban company effect**: standardised catalogues trained a generation of customers to expect a slot and a rating, which is not how a bai works.
 
-## Access is the product
+**consequence:** recruiting is the bottleneck and the bench is thin, so the cascade must be honest early. voice notes on whatsapp are the real interface, not a form.
 
-No gate guard. No watchman who knows the family. What exists instead:
+## the gate is the access layer
 
-* keys under mats, lockboxes, key safes, smart locks (Yale, August, Nuki), alarm
-  codes, building concierges, neighbours;
-* the household's own anxiety about a stranger with a key, which is the real
-  objection in the sales conversation;
-* liability for a lost key or a wrong alarm code, which is a real cost.
+no marketplace solves entry. the society gate does: rwa rules, police verification documents, the watchman who needs a name and a number, tower and flat conventions, servant entry rules, sometimes a separate lift.
 
-**Consequence:** key custody is an object with a lifecycle: issued, used, returned,
-revoked, and every entry logged. One-time codes beat permanent keys wherever the
-hardware allows it.
+**consequence:** the gate block is mandatory per society, and verification documents live on the worker record, not in a whatsapp forward.
 
-## Insurance and damage
+## relationship, not rating
 
-Breakage happens: a chipped sink, a scratched floor, a shrunk jumper. In India the
-relationship absorbs it. In the west it is a claim. Who is insured, what the
-excess is, and whether the platform is liable are questions asked before the first
-booking, not after the first accident.
+a bai of nine years, her sister in the next tower, a cook who covers for the bartan bai for a day because she knows it will come back. reputation travels through family groups and the rwa chat, not through stars.
 
-**Consequence:** incident reporting with photos, timestamps, and a claim trail that
-starts on the day, not in a WhatsApp argument three weeks later.
+**consequence:** "your bai" is the unit, not "a bai". ratings are a foreign import; the reciprocity ledger is the local one.
 
-## Verification is expected, not optional
+## how the child abroad finds us
 
-Households expect: photo ID, an address history, a criminal record check, two
-references, and proof of the right to work. Workers expect: to not hand over their
-passport to an app. Both are reasonable, and the design has to hold both.
+not through search ads. through a cousin who already uses it, a desi facebook group, r/nri, a whatsapp family thread, a diaspora doctor's referral. the trust bar is set by "send money home" scams, so the first thing they check is whether a human answers and whether the refund policy is written down.
 
-## Payment norms
+**consequence:** a human on whatsapp in the payer's hours, a published policy, and evidence on every shift. the sales pitch is proof, not features.
 
-Card on file, invoice by email, no cash (though cash persists), tips in the US,
-Christmas bonus in the UK, cancellation fees inside 24 to 48 hours, and a deposit
-for the first clean in some markets.
+## price
 
-**Consequence:** money is a first-class flow (Stripe or equivalent), with a
-cancellation policy engine, not a side effect of a booking record.
+the cost is in rupees and the price is in dollars. the worker's rate must be visible and fair, the platform fee must be explainable, and the child must never feel they are being charged a diaspora premium for the same bai their cousin pays less.
 
-## The diaspora shortcut
+**consequence:** transparent worker rate plus a stated fee, and a local price for a local household if we ever sell to one.
 
-Indian families in London, Toronto, New Jersey and Dubai want exactly what we
-built: a Hindi-speaking coordinator, a known bai, an aya for a parent, someone who
-understands "pure veg, no shopping". That is a real first market, and it is the
-one where our existing engine, Sarvam, and the reciprocity ledger are already
-correct.
+## the wedge
 
-**Consequence:** launch as a diaspora product in a western city, and let the
-western product be a second profile on the same engine.
+one indian city cluster (noida, gurgaon, ghaziabad), one diaspora metro at a time, and the highest-value job first: an aya for an ageing parent, because that is the purchase a child abroad will make in a week of deciding.
