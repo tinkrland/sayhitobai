@@ -1,42 +1,31 @@
 # 04 · market
 
-two markets, one product: supply in india, demand from the diaspora.
+the supply the household already has, and the parts of it that cannot be trusted on their own.
 
-## supply does not look like a marketplace
+## three kinds of supply
 
-there is no clean catalogue to plug into. supply is:
+* **saved numbers**: her bai, her cook, the aya, the badli who covers, the plumber she has used for years. the strongest supply there is, and the reason the product must start from the household's own phone book rather than from a directory.
+* **local service centres and agencies**: they hold a bench, take a commission, promise replacements within a window, and say "kal kisi ko bhej denge" before they have called anyone. useful for exactly the days the saved numbers fail.
+* **nearby providers**: the bai's sister in the next tower, the centre two lanes away, the worker a neighbour recommends. reachable, verifiable by reference, and invisible to any catalogue.
 
-* **bais and cooks** found by word of mouth, booked solid, loyal to households rather than platforms, with a phone that is sometimes shared with a husband or a son;
-* **local service centres and agencies**, who say "kal kisi ko bhej denge" before they have spoken to anyone, and take a commission on top;
-* **society networks**: the rwa group, the watchman, the neighbour's bai's sister;
-* **the urban company effect**: standardised catalogues trained a generation of customers to expect a slot and a rating, which is not how a bai works.
-
-**consequence:** recruiting is the bottleneck and the bench is thin, so the cascade must be honest early. voice notes on whatsapp are the real interface, not a form.
+**consequence:** the provider graph is the asset: saved numbers first, centres second, nearby third, each with a trust level and a last-confirmed date.
 
 ## the gate is the access layer
 
 no marketplace solves entry. the society gate does: rwa rules, police verification documents, the watchman who needs a name and a number, tower and flat conventions, servant entry rules, sometimes a separate lift.
 
-**consequence:** the gate block is mandatory per society, and verification documents live on the worker record, not in a whatsapp forward.
+**consequence:** the gate block on the card is not decoration, it is how the worker gets in, and it is part of what "confirmed" means.
 
 ## relationship, not rating
 
-a bai of nine years, her sister in the next tower, a cook who covers for the bartan bai for a day because she knows it will come back. reputation travels through family groups and the rwa chat, not through stars.
+a bai of nine years, her sister in the next tower, a cook who covers for the bartan bai for a day because she knows it will come back. reputation travels through the rwa group and the family's own calls, not through stars.
 
-**consequence:** "your bai" is the unit, not "a bai". ratings are a foreign import; the reciprocity ledger is the local one.
+**consequence:** "her bai" is the unit, not "a bai". ratings are a foreign import; the reciprocity ledger is the local one.
 
-## how the adult child abroad finds us
+## scarcity
 
-not through search ads. through a cousin who already uses it, a desi facebook group, r/nri, a whatsapp family thread, a diaspora doctor's referral. the trust bar is set by "send money home" scams, so the first thing they check is whether a human answers and whether the refund policy is written down.
+good workers are booked, and the good ones disappear for a village trip, a wedding, a better flat. the bench is thin, so the cascade has to be honest early: with two candidates, "we could not find anyone" is a normal outcome and must be said before the household is left waiting.
 
-**consequence:** a human on whatsapp in the payer's hours, a published policy, and evidence on every shift. the sales pitch is proof, not features.
+## the phone
 
-## price
-
-the cost is in rupees and the price is in dollars. the worker's rate must be visible and fair, the platform fee must be explainable, and the adult child must never feel they are being charged a diaspora premium for the same bai their cousin pays less.
-
-**consequence:** transparent worker rate plus a stated fee, and a local price for a local household if we ever sell to one.
-
-## the wedge
-
-one indian city cluster (noida, gurgaon, ghaziabad), one diaspora metro at a time, and the highest-value job first: an aya for an ageing parent, because that is the purchase a child abroad will make in a week of deciding.
+the worker's phone is often shared, sometimes a son's number, and whatsapp voice notes are the real interface. a text she will not read is not a message.

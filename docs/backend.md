@@ -1,9 +1,8 @@
 # sayhitobai backend
 
-> The place is India; the customer is often the NRI diaspora. See
-> [`climate/`](../climate/README.md) for the Indian operating climate, the payer
-> abroad, money across the border, the law on both sides, and the backend deltas
-> the split implies.
+> The user is the household in India. See [`climate/`](../climate/README.md) for
+> the spoken request, the coordination loop, the supply it draws on, the Indian
+> calendar, and the backend deltas that follow.
 
 Domestic help coordination for desi households. A household says what it needs,
 in its own language. The service calls the local centres around them, gets a firm

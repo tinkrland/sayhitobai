@@ -1,63 +1,63 @@
 # 05 · problems
 
-fifteen problems created by the split, not by the west.
+fifteen problems the loop creates. each one is a thing the household currently does with her own morning.
 
-### p1 · three parties, one house
-the payer (abroad), the beneficiary (india), the worker (india). three clocks, two languages, two decision rights.
-**build:** payer and beneficiary as distinct contacts with distinct rules; the parent's card stays indic and zero-ui; the payer gets english or hinglish summaries.
+### p1 · the request is spoken and vague
+"kal subah bartan" is complete to her, incomplete to software.
+**build:** a voice note in any indic language becomes service, day, window, duration, rate and house rules, and we ask at most one clarifying question.
 
-### p2 · the parent may refuse
-she did not buy this. dpdp says she consents for herself, and her no outranks the child's card.
-**build:** a consent step on the first call, in her language, recorded with a timestamp, withdrawable, and an honest "your mother said no" to the child.
+### p2 · "haan" is not a commitment
+"aa jaungi", "dekhti hoon", "subah batati hoon" all sound like yes.
+**build:** the whole-call commitment read: a yes is only bookable with a name, an arrival time and a rate. anything softer becomes a follow-up, not a booking.
 
-### p3 · proof replaces presence
-the adult child cannot see the house, so "she came" is not evidence.
-**build:** arrival proof, a voice note from the worker in the parent's language, before and after photos on deep cleans, and a summary of the call that confirmed it.
+### p3 · the callback loop
+"baad mein call karna" is a promise with no clock, and the household becomes the scheduler.
+**build:** the follow-up ladder with times, not vibes: retry at 06:25, cascade at 06:45, and a record of every attempt so nobody has to remember.
 
-### p4 · money crosses a border
-usd in, inr out, monthly in, weekly out, with a float.
-**build:** subscription billing in the payer's currency, a payout ledger in inr with upi references, and a reserve covering a month of payouts.
+### p4 · the agency handoff illusion
+"kal kisi ko bhej denge" usually means nobody has been called yet.
+**build:** a centre's yes is not a worker's yes. only a named person with a time counts, and the centre is re-called until there is one.
 
-### p5 · who is the seller
-indian entity exporting services (zero rated with lut) versus a foreign entity with an indian ops partner.
-**build:** decide before the first customer; it fixes invoicing, refunds, tax and which regulator we answer to.
+### p5 · who is actually coming
+the household needs a name, a number and a time, not "someone".
+**build:** confirmation is a card with the worker's name, arrival time, work, rate and gate details. no card, no confirmation.
 
-### p6 · refund law versus worker pay
-the payer's consumer law allows cancellation; the worker did the work.
-**build:** a cancellation policy that matches the card's country, work-done payouts that never depend on the dispute, and the loss absorbed by us.
+### p6 · drift
+"aa rahi hoon, bas pahunchi" at 9:40 for a 9:00 start.
+**build:** arrival check ten to fifteen minutes in, one honest message to the household, and the drift recorded against the worker and the centre.
 
-### p7 · timezones, worse than they look
-an approval needed at 10am ist is 12:30am in new york and 5am in london.
-**build:** a decision window per payer, quiet hours per contact, and batching: decisions go out at the payer's morning, not ours.
+### p7 · the last-minute replacement
+a badli who arrives without context, and a regular who must not lose her place.
+**build:** replacement in trust order, with the same card lines and the regular's spot explicitly protected.
 
-### p8 · three people, three languages, all indian
-parent bengali or punjabi, worker hindi or tamil, child english or hinglish. nobody in the chain speaks a european language, and sarvam already covers every indian language in play.
-**build:** language per contact; translation between parent and worker when they differ; transliteration for payer-facing text; voice notes in the parent's language; and the call-side language list, which is narrower than sarvam's, recorded per shift so a borrowed voice is never a surprise.
+### p8 · several workers, one morning
+bartan before cooking, pocha after both, the aya on her own clock.
+**build:** the dependency matrix that already exists: one person's delay moves the others, and the household is told once, not four times.
 
-### p9 · the festival and monsoon calendar
-diwali is the year's peak; monsoon is the year's no-show season; the cook leaves for the village.
-**build:** a festival calendar in the docket, surge pricing for the payer, and monsoon mode that expects rebooking rather than treating it as failure.
+### p9 · the household's own number
+calls must look like the household calling, not a call centre, and the household must not be rung by its own assistant.
+**build:** calls placed through the household's number, one outbound ladder, and a rule that the household is messaged, never dialled, by us.
 
-### p10 · the society gate
-rwa rules, police verification documents, the watchman who needs a name and a number, tower and flat conventions.
-**build:** the gate block on every card, verification documents on the worker record, and society-level notes per household.
+### p10 · the elderly user's comprehension
+one message, her script, her language, no jargon, no amount she did not agree to.
+**build:** a card written for a 70-year-old: worker, time, work, rate, gate. optionally a voice note in her language. never a wall of text.
 
-### p11 · how the worker actually gets paid
-cash, a shared phone, sometimes no bank account, an agency commission on top.
-**build:** upi payout as the default, agency invoicing as the alternative, cash through the agency when needed, and a reference the worker can see.
+### p11 · the no-show at the door
+she is waiting, dressed, with the vessels in the sink, and nobody comes.
+**build:** tell her early and honestly, with a replacement or a clear "not today", and never let a silent failure reach her.
 
-### p12 · trust in the platform
-the diaspora has been burned by "send money home" services. one bad week ends the subscription and the family group hears about it.
-**build:** a human to call in the payer's hours, a published refund policy, and evidence on every shift so the story is never "trust us".
+### p12 · rate and scope disputes
+"jitna kaam utna paisa", an extra room, a festival rate.
+**build:** the rate agreed on the call and printed on the card, extras priced before the work, and a record of what was agreed.
 
-### p13 · the parent's household data
-audio, photos, arrival times: all personal data, all belonging to someone who did not sign up.
-**build:** purpose-limited collection, retention limits, access logs, and a withdrawal path that actually deletes.
+### p13 · festival surge and village trips
+capacity, not discipline: everyone is booked, and the cook is in bihar.
+**build:** the festival calendar, surge expectations set early, and coverage in trust order.
 
-### p14 · the invisible parent, and churn
-if nothing is wrong, the adult child forgets us and cancels at renewal.
-**build:** a weekly summary in the payer's language: who came, what was done, one photo, one line about the parent. presence, not reporting.
+### p14 · the gate
+the worker is downstairs and the guard will not let her up without a name and a flat.
+**build:** the gate block on every card, and verification documents on the worker record.
 
-### p15 · care is the product they actually want, and the one with liability
-the aya for an ageing parent is why most diaspora children will pay at all, and it is the only part that can hurt someone.
-**build:** the v2 care shift stays, with a family-written care plan, prompt-not-administer rules, anchor checks, and an escalation path that reaches the adult child before it reaches a hospital.
+### p15 · the calendar
+a confirmed appointment that lives only in a whatsapp thread is half-confirmed.
+**build:** the appointment written to the household's calendar (ics or google) with the worker's name, plus the message that says the same thing.

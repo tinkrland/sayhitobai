@@ -1,58 +1,64 @@
 # 06 · backend deltas
 
-what the split turns into in this repo. nothing here is built yet.
+what the corrected plot changes in this repo. the engine stays; what grows is the front of it (a spoken request) and the back of it (a card and a calendar).
 
-## the one structural change
+## the flow, end to end
 
-a household is no longer one contact group with one language. it is:
+```
+voice note (indic) -> need -> provider ladder -> calls -> confirmed -> card + calendar
+```
 
-* a **payer** (role `child`, meaning the adult child, 20s to 40s, abroad): currency, timezone, quiet hours, decision window, subscription, english or hinglish;
-* a **beneficiary** (role `parent`, india): language, wake window, consent record, zero-ui, never billed;
-* **workers**, unchanged.
+1. **intake.** the household sends a voice note or a message in her language. sarvam turns it into a need: service, day, window, duration, rate, house rules. one clarifying question at most.
+2. **provider ladder.** saved numbers first, then the centres, then nearby providers, ordered by trust and last-confirmed date.
+3. **calls.** placed from the household's number, goal-oriented, one goal per provider: a name, a time and a rate.
+4. **follow-up.** the ladder already in `app/coordination`: retry, cascade, drift, arrival check.
+5. **confirmation.** one card to the household in her language, plus the same appointment in her calendar.
 
-`contacts` already carries role, language and timezone. the additions are small: `currency`, `quiet_start`, `quiet_end`, `decision_window`, `billed`.
+## what already exists and does not change
 
-## new tables
+* `app/calling`: the goal, `must_collect` schema, success condition, the whole-call commitment read, centre requirements, the rail abstraction with no dialer;
+* `app/coordination`: commitment filtering, verification of the actual person, pulse/retry/cascade, drift, arrival check, ranked fallback, the parent card;
+* `app/docket`: rhythm, leave and coverage in trust order, the dependency matrix, the reciprocity ledger;
+* `app/care`: v2 aya shifts with anchors and rest terms.
+
+## what is new
 
 | table | holds | solves |
 | --- | --- | --- |
-| `consent_records` | data principal, purpose, language, method, timestamp, withdrawn_at | p2, p13 |
-| `evidence` | arrival proof, voice note, before and after photos, call summary, retention date | p3 |
-| `subscriptions` | plan, currency, provider ids, status, renewal, cancellation | p4, p5 |
-| `invoices` | payer, period, amount, currency, tax treatment, provider reference | p4 |
-| `payouts` | worker or agency, inr, method, reference, state, week | p4, p11 |
-| `summaries` | weekly, per household, per payer language, sent_at | p14 |
-| `festival_calendar` | festival, window, expected surge | p9 |
+| `requests` | the raw voice note, the parsed need, the one clarifying question, who asked | p1 |
+| `providers` | saved numbers, centres, nearby; kind, trust level, last confirmed, replacement window | p3, p4 |
+| `attempts` | every call: who, when, what was said, what was promised | p3, p5 |
+| `confirmations` | worker name, arrival, rate, work, gate details, card sent at | p5, p10 |
+| `calendar_events` | provider event id, ics uid, household calendar | p15 |
+| `disputes` | rate, scope, damage, who said what | p12 |
 
 ## changes to what exists
 
-* **notify** (`app/coordination/notify.py`): add `payer_summary` (weekly, english), `evidence_note` (arrival with photo or voice note), and a hard rule that no amount ever appears in a beneficiary message.
-* **tick** (`app/coordination/shifts.py`): a weekly summary job per household, and payer-facing decisions released into the payer's decision window, not ours.
-* **card** (`notify.parent_card`): unchanged in language and tone; gains a consent line on the first ever message, and the gate block already there becomes mandatory per society.
-* **coverage** (`app/docket/coverage.py`): unchanged, but courtesy coverage is refused for a paid worker; the ledger stays opt-in.
-* **care** (`app/care/policy.py`): a care plan attachment written by the family, and a rule that anchor checks never instruct a medicine, only confirm it.
-* **languages** (`app/languages.py`): language per contact rather than per household, transliteration for payer-facing text, and a recorded note when the call side borrows a supported voice because it has none for the household's language. Sarvam covers the indian languages end to end; no second voice provider is needed.
+* **`app/calling`**: add a `request` intake step in front of the goal, so a need can be built from a voice note rather than from a structured booking.
+* **`app/coordination/notify.py`**: the card gains a gate block (already there), a rate line, and an optional voice note in the household's language. nothing about amounts she did not agree to.
+* **`app/coordination/shifts.py`**: after confirmation, write the appointment to the calendar; keep the pulse/retry/cascade untouched.
+* **caller id**: a config value per household: the number the calls go out from, which is the household's own.
+* **`app/languages.py`**: household language for the card, worker language for the call, already implemented with the borrowed-voice note.
 
 ## new routes
 
 ```
-POST /v1/households/{id}/consent         record the parent's consent, in her language
-POST /v1/households/{id}/subscription    plan, currency, provider reference
-GET  /v1/households/{id}/summary         the weekly summary for the payer
-POST /v1/shifts/{id}/evidence            arrival proof, voice note, photos
-GET  /v1/households/{id}/payouts         what we owe and what we paid, in INR
-POST /v1/admin/festivals                 the surge calendar
+POST /v1/requests                 a voice note or text, in any indic language
+GET  /v1/requests/{id}            the parsed need and what is still unknown
+POST /v1/providers                add a saved number, a centre or a nearby provider
+POST /v1/shifts/{id}/calendar     write the appointment to the household calendar
+GET  /v1/households/{id}/attempts the call ladder, honestly
 ```
 
 ## phases
 
-1. **payer and beneficiary.** the contact split, two clocks, the rule that the parent is never billed. mostly widening what exists.
-2. **consent on the first call.** dpdp, in the parent's language, withdrawable.
-3. **evidence and the weekly summary.** the retention engine.
-4. **billing and payouts.** subscription in usd or gbp, payout ledger in inr, float.
-5. **festival and monsoon modes.** surge pricing, rebooking instead of failure.
-6. **care for the diaspora parent.** care plan, liability rules, escalation.
+1. **request intake.** voice note to need, one clarifying question, nothing else.
+2. **provider graph.** saved numbers, centres, nearby, with trust levels.
+3. **the ladder on real numbers.** calls from the household's number, retry and cascade already built.
+4. **card plus calendar.** the appointment lands where she looks.
+5. **disputes and rates.** agreed rate on the card, extras priced first.
+6. **festival mode.** surge expectations and coverage in trust order.
 
 ## unchanged
 
-verification of the actual person, the whole-call commitment read, the pulse and cascade, the dependency matrix, the reciprocity ledger, the care anchors, one clean card to the parent. the engine was never the western problem.
+verification of the actual person, the whole-call commitment read, the pulse and cascade, the dependency matrix, the reciprocity ledger, the care anchors, one clean card. the engine was never the problem; the front and back of it were missing.

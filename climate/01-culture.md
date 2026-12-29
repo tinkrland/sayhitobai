@@ -1,58 +1,44 @@
 # 01 · culture
 
-## rhythm vs appointment
+## the user is the household
 
-an indian household runs a docket: bartan at seven, jharu after, pocha on a schedule, cooking twice, an aya for a parent who should not be alone. several people, most days, in a house that is occupied all day.
+the person who needs help is in the house. an elderly parent who runs her own morning and leans on four people to do it. a couple who both leave at eight. a family with a parent who needs an aya for the afternoon.
 
-the software the payer has seen before runs a calendar: one cleaner, one slot, a confirmation screen, job done. that model assumes the tap, the doorbell and the payment are the same person, and in our market they are three.
+she says what she needs out loud, in her own language, and expects it handled. she is not browsing a catalogue, filling a form, or comparing providers. the household is the user, and the household is in india.
 
-**consequence:** the docket is the right primitive and it already exists. the appointment model is what the payer abroad expects to see, and it is exactly what must not leak into the parent's experience.
+## the request is spoken and vague
 
-## presence
+"kal subah bartan aur jharu pocha" is a complete instruction to a household and an incomplete one to software. it implies five things at once:
 
-three absences to design around:
+* a **day** (tomorrow, not a date);
+* a **window** (before cooking, so before ten);
+* a **duration** (an hour and a half, because that is what it takes);
+* a **rate** (the rate she has always paid, or the centre's rate);
+* a **person** (her bai, or whoever the centre sends if the bai cannot).
 
-* the **worker** is in the house, often alone with the parent;
-* the **parent** is present but not managing anything, and did not choose us;
-* the **payer** is absent, in another timezone, and cannot see any of it.
+the first job is turning one voice note into those five things without asking her five questions.
 
-in india, trust is community trust: the same bai for nine years, her sister in the next tower, the watchman who knows which flat she belongs to. police verification is the local document of that trust, and the society or rwa may demand it before she is allowed past the gate.
+## the loop, and why it exists
 
-**consequence:** the gate block on the card is not decoration, it is how the worker gets in. and the payer's absence is why proof has to be manufactured (see `05-problems.md`, p3).
+* the bai says "haan aa jaungi" at nine at night, and decides her actual route at six in the morning;
+* the centre says "kal kisi ko bhej denge" before it has called anyone;
+* a worker says "baad mein call karna" and means it, or does not;
+* nobody writes anything down, and the household's morning becomes the integration layer for all of it.
 
-## relationship and money
+this is not a market failure to be fixed with a better app. it is how the labour market works, and the coordination is the product.
 
-cash, monthly, no contract, the rate renegotiated once a year, a diwali bonus that is expected rather than optional, sometimes an advance when a worker's child is sick. nobody signs anything; the relationship is the contract.
+## presence and trust
 
-**consequence:** the adult child paying by card in dollars is a new layer, and it must not change the worker's terms. the worker is paid the way workers are paid here, and the paperwork exists for the payer without being imposed on the house.
+the worker is alone in the house with the parent. trust here is community trust: nine years, her sister in the next tower, the watchman who knows which flat she belongs to. police verification is the local document of that trust and the society may demand it before she is allowed in.
 
-## elder care
+## what "done" means
 
-an aya, 6-hour, 8-hour or 12-hour shifts, at home, because the alternative is a facility that costs more and feels like abandonment. the shift is anchored to the parent's physical clock (out of bed, tea, timed medicines before or after food, nebulizer, mobility walk), and it carries local norms no western template has: lunch at the house, and the one hour post-lunch rest common in bengal, odisha and assam.
+the household's definition, and the only one that matters: someone arrived, at the promised time, who did what was asked, for the agreed rate, and nobody had to chase anybody. every feature is measured against that sentence.
 
-**consequence:** v2 is the product the diaspora actually wants and the one with liability. it stays, with a family-written care plan and the prompt-not-administer rule.
+## money
 
-## the languages of one house, all indian
+cash, monthly, no contract, the rate renegotiated once a year, a diwali bonus, sometimes an advance when a worker's child is sick. the platform must not impose invoices, cards and subscription language on a relationship that runs on cash and goodwill.
 
-every party in this market speaks an indian language, and often a different one:
+## two languages in one transaction
 
-* the **parent** speaks hindi, bengali, punjabi, tamil, telugu, kannada, malayalam, marathi, gujarati or odia, and reads only her own script;
-* the **worker** speaks hers, which may not be the household's: a bengali aya in a hindi household in noida, a bihari cook whose hindi is not the family's, a tamil bai in a telugu flat;
-* the **child** speaks english or hinglish, and reads a latin-script message more comfortably than devanagari.
-
-sarvam covers all of it: one vendor for speech in, text out, translation and transliteration across the indian languages plus indian english. there is no european language anywhere in the chain, and no second voice stack to buy.
-
-so the problem is routing, not coverage:
-
-* which indian language the call is in, decided per contact, not per household;
-* what happens when the parent and the worker differ, and who gets translated;
-* code-mixing, because "kal 8 baje aa jaungi" is how people actually talk, and a literal english transcript of it is useless to everyone;
-* the one real gap: the call side speaks hindi, tamil, bengali, urdu and indian english. a punjabi or malayalam household borrows the nearest supported call voice, the card stays in the right script, and the mismatch is recorded per shift rather than hidden.
-
-**consequence:** language is a property of a contact; transliteration is a first-class output for the payer; and the supported list lives in `app/languages.py`, where it can be checked, rather than in an assumption.
-
-## the house's rules
-
-shoes off at the door, a separate bathroom sometimes, separate utensils sometimes, pure veg, no non-veg cooking in the kitchen, the worker eats last or not at all. caste and community still shape who is allowed in which kitchen, and we neither encode that nor pretend it away: the household writes the rules in their own words, and the worker is told before she arrives.
-
-**consequence:** the scope text is household-authored, and the card carries it verbatim.
+the household speaks hindi, bengali, tamil, telugu, marathi, punjabi, gujarati, kannada, malayalam or odia, and reads only her own script. the worker may speak a different one. the call happens in the language the worker will actually commit in, and the card arrives in the household's.
