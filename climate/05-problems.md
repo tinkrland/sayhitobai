@@ -11,7 +11,7 @@ she did not buy this. dpdp says she consents for herself, and her no outranks th
 **build:** a consent step on the first call, in her language, recorded with a timestamp, withdrawable, and an honest "your mother said no" to the child.
 
 ### p3 · proof replaces presence
-the child cannot see the house, so "she came" is not evidence.
+the adult child cannot see the house, so "she came" is not evidence.
 **build:** arrival proof, a voice note from the worker in the parent's language, before and after photos on deep cleans, and a summary of the call that confirmed it.
 
 ### p4 · money crosses a border
@@ -55,9 +55,9 @@ audio, photos, arrival times: all personal data, all belonging to someone who di
 **build:** purpose-limited collection, retention limits, access logs, and a withdrawal path that actually deletes.
 
 ### p14 · the invisible parent, and churn
-if nothing is wrong, the child forgets us and cancels at renewal.
+if nothing is wrong, the adult child forgets us and cancels at renewal.
 **build:** a weekly summary in the payer's language: who came, what was done, one photo, one line about the parent. presence, not reporting.
 
 ### p15 · care is the product they actually want, and the one with liability
 the aya for an ageing parent is why most diaspora children will pay at all, and it is the only part that can hurt someone.
-**build:** the v2 care shift stays, with a family-written care plan, prompt-not-administer rules, anchor checks, and an escalation path that reaches the child before it reaches a hospital.
+**build:** the v2 care shift stays, with a family-written care plan, prompt-not-administer rules, anchor checks, and an escalation path that reaches the adult child before it reaches a hospital.

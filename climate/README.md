@@ -46,11 +46,11 @@ elderly parents don't want a high-tech app, a dashboard, or a flood of status no
 
 the place is india, and the engine is right because it was built for it: verification of the actual person, the whole-call commitment read, the 6:30 am chase, the ranked bench, one calm whatsapp message. none of that is western and none of it changes.
 
-what changes is that the customer is usually not in the house. the payer is an nri or out-of-city child in another timezone, the beneficiary is a parent in noida or kochi who did not ask for us, and the worker is a bai who has never met either of them together. that split is the real problem space, and it is not a western problem at all:
+what changes is that the customer is usually not in the house. the payer is an nri or out-of-city adult child in another timezone, the beneficiary is a parent in noida or kochi who did not ask for us, and the worker is a bai who has never met either of them together. that split is the real problem space, and it is not a western problem at all:
 
 * **three parties, one house.** who decides, who pays, who is present, whose clock, whose language.
 * **money across a border.** usd in, inr out, subscription up, weekly payouts down, a float in between.
-* **proof instead of presence.** the child cannot see the house, so arrival proof, a voice note in the parent's language, and a weekly summary become the product.
+* **proof instead of presence.** the adult child cannot see the house, so arrival proof, a voice note in the parent's language, and a weekly summary become the product.
 * **the parent as a data principal.** under dpdp she consents for herself, and her no outranks her child's card.
 * **the indian calendar.** diwali deep cleans, monsoon no-shows, village trips, society gates.
 
@@ -58,6 +58,7 @@ this folder is the problem space, written down before it becomes code. each file
 
 | file | what it covers |
 | --- | --- |
+| `people.md` | the parent (60+, in india) and the adult child (20s to 40s, abroad), and the fact that we never serve children |
 | `01-culture.md` | rhythm vs appointment, presence, trust, money, elder care, the languages of one house |
 | `02-weather.md` | the indian seasons: monsoon, summer, fog, the festival calendar, village trips |
 | `03-labour-law.md` | there is no employment paperwork here: police verification, a reference, dpdp consent from the parent, care liability, and the one foreign rule (the bill) |

@@ -25,7 +25,7 @@ a bai of nine years, her sister in the next tower, a cook who covers for the bar
 
 **consequence:** "your bai" is the unit, not "a bai". ratings are a foreign import; the reciprocity ledger is the local one.
 
-## how the child abroad finds us
+## how the adult child abroad finds us
 
 not through search ads. through a cousin who already uses it, a desi facebook group, r/nri, a whatsapp family thread, a diaspora doctor's referral. the trust bar is set by "send money home" scams, so the first thing they check is whether a human answers and whether the refund policy is written down.
 
@@ -33,7 +33,7 @@ not through search ads. through a cousin who already uses it, a desi facebook gr
 
 ## price
 
-the cost is in rupees and the price is in dollars. the worker's rate must be visible and fair, the platform fee must be explainable, and the child must never feel they are being charged a diaspora premium for the same bai their cousin pays less.
+the cost is in rupees and the price is in dollars. the worker's rate must be visible and fair, the platform fee must be explainable, and the adult child must never feel they are being charged a diaspora premium for the same bai their cousin pays less.
 
 **consequence:** transparent worker rate plus a stated fee, and a local price for a local household if we ever sell to one.
 

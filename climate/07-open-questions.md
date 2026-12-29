@@ -18,7 +18,7 @@ eleven decisions that shape the build, each with the default i would take so wor
    default: **whoever we contracted.** worker directly by upi where we have a relationship, agency by invoice where we do not, cash through the agency where there is no account.
 
 6. **what if the parent refuses consent?**
-   default: **no service, and the child is told plainly.** no workaround, no "she agreed on the phone" when she did not.
+   default: **no service, and the adult child is told plainly.** no workaround, no "she agreed on the phone" when she did not.
 
 7. **how much evidence?**
    default: **arrival proof plus one voice note per shift**, photos only on deep cleans, retained 30 days. enough for trust, not a surveillance product.
@@ -29,7 +29,7 @@ eleven decisions that shape the build, each with the default i would take so wor
 9. **do we sell aya care to diaspora parents now?**
    default: **yes, as the flagship**, with a family-written care plan and the prompt-not-administer rule. it is why most children will pay, and the reason to be careful.
 
-10. **who answers the child at 9pm et?**
+10. **who answers the adult child at 9pm et?**
     default: **a human on whatsapp within 15 minutes** during a defined window, and an honest out-of-hours message otherwise. the payer's trust is built in that first reply, not in the product tour.
 
 11. **when the parent and the worker speak different indian languages?**

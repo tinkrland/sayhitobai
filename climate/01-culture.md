@@ -24,7 +24,7 @@ in india, trust is community trust: the same bai for nine years, her sister in t
 
 cash, monthly, no contract, the rate renegotiated once a year, a diwali bonus that is expected rather than optional, sometimes an advance when a worker's child is sick. nobody signs anything; the relationship is the contract.
 
-**consequence:** the child paying by card in dollars is a new layer, and it must not change the worker's terms. the worker is paid the way workers are paid here, and the paperwork exists for the payer without being imposed on the house.
+**consequence:** the adult child paying by card in dollars is a new layer, and it must not change the worker's terms. the worker is paid the way workers are paid here, and the paperwork exists for the payer without being imposed on the house.
 
 ## elder care
 

@@ -6,7 +6,7 @@ what the split turns into in this repo. nothing here is built yet.
 
 a household is no longer one contact group with one language. it is:
 
-* a **payer** (role `child`, abroad): currency, timezone, quiet hours, decision window, subscription, english or hinglish;
+* a **payer** (role `child`, meaning the adult child, 20s to 40s, abroad): currency, timezone, quiet hours, decision window, subscription, english or hinglish;
 * a **beneficiary** (role `parent`, india): language, wake window, consent record, zero-ui, never billed;
 * **workers**, unchanged.
 

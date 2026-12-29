@@ -8,7 +8,7 @@ the indian calendar, because it decides demand, absence and price.
 * **holi**: colour on every surface, a cleaning job the day after.
 * **navratri, ganesh chaturthi, durga puja, eid, christmas**: household-dependent peaks, and fasting changes cooking.
 * **wedding season (november to february)**: relatives staying, extra cooking, extra cleaning, the aya working longer days.
-* **exam season**: households want quiet and consistency, not substitutions.
+* **hospital and clinic days**: follow-up appointments, when the aya is needed for the whole day and the timing is set by the doctor, not by us.
 * **summer**: water tankers, longer pocha, shifts moved earlier, the aya's afternoon rest becoming non-negotiable.
 
 **consequence:** a festival calendar in the docket, surge pricing for the payer, and a rule that a diwali deep clean is a different job from a weekly one, not a longer one.

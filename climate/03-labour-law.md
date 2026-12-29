@@ -18,17 +18,17 @@ what actually exists, and what a worker record should hold:
 
 ## the parent is a data principal (dpdp 2023)
 
-this is the one rule that genuinely constrains the product. the parent is the data principal, not the child: paying for the service does not make the child her representative, and she cannot be silently opted in.
+this is the one rule that genuinely constrains the product. the parent is the data principal, not the child: paying for the service does not make the adult child her representative, and she cannot be silently opted in.
 
-so the first call to the parent includes a short consent in her own language: what we record (arrival, the call, maybe a photo), why, who sees it, how long we keep it, how to withdraw. a refusal is honoured even though the child is paying, and the child is told plainly that she said no.
+so the first call to the parent includes a short consent in her own language: what we record (arrival, the call, maybe a photo), why, who sees it, how long we keep it, how to withdraw. a refusal is honoured even though the adult child is paying, and the adult child is told plainly that she said no.
 
-**consequence:** consent is a step in the call flow, not a checkbox in a signup. the honest version is also the version the child can defend to a sibling.
+**consequence:** consent is a step in the call flow, not a checkbox in a signup. the honest version is also the version the adult child can defend to a sibling.
 
 ## the work
 
 * **informal labour.** the worker is not our employee in a marketplace model. do not drift into employment by setting the price, the hours and the tools, and do not pretend to be an agency we are not.
 * **police verification.** never claim one we did not run, and never imply the platform vetted someone the household found.
-* **care liability.** there is no registration regime for a home attendant here: no cqc, no state licensing, no care-worker register. our own rules govern, and they are stricter than the market: prompt a medicine, never administer it; the aya is not a nurse; the system gives no clinical instruction; the care plan is written by the family; escalate to the child before a hospital.
+* **care liability.** there is no registration regime for a home attendant here: no cqc, no state licensing, no care-worker register. our own rules govern, and they are stricter than the market: prompt a medicine, never administer it; the aya is not a nurse; the system gives no clinical instruction; the care plan is written by the family; escalate to the adult child before a hospital.
 * **money.** upi or cash. some states notify wages for domestic workers and enforcement is thin, so we publish the worker's rate anyway: it is the fair thing and the diaspora child asks.
 * **data location.** sarvam processes in india, a recording of a household is personal data, and the retention clock starts the moment a call ends.
 
@@ -40,7 +40,7 @@ the subscription is billed to a card abroad, so the payer's consumer and payment
 
 * promise a police verification we did not run;
 * claim insurance cover we do not carry, or imply the household is covered;
-* let the child read the parent's medical detail without her consent;
+* let the adult child read the parent's medical detail without her consent;
 * sell a subscription that cannot be cancelled in two taps;
 * pass a cancellation loss to the worker;
 * imply we provide nursing or medical care;
