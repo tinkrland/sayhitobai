@@ -6,6 +6,18 @@ the person who needs help is in the house. an elderly parent who runs her own mo
 
 she says what she needs out loud, in her own language, and expects it handled. she is not browsing a catalogue, filling a form, or comparing providers. the household is the user, and the household is in india.
 
+## three kinds of household, one engine
+
+* **the adult child living away** (nri or out-of-city): configures the household once - trusted workers, local agencies, preferred languages, the parent's contact - and then hears from us only when a decision is theirs. their problem is the odd-hours call and finding out too late that nobody came.
+* **the elderly or senior household**, using it directly: speaks or messages what she needs in her own language, and receives one readable message and an optional voice note once it is settled. her problem is the daily calling, the repetition, the unanswered phone.
+* **the multi-generational working household**: a cook, a cleaner and a caregiver against two work schedules. their problem is that a badli swap or a twenty-minute delay turns the morning into chaos.
+
+the engine is identical for all three. what differs is who configures, who receives the card, and who is told when something goes wrong.
+
+## who is told what
+
+the card goes to the person in the house, always. the person who configured the household hears from us only when a decision is theirs: nobody found, a rate that changed, a replacement needing approval, a routine missed. silence is a feature: a child abroad does not want a play-by-play, and a parent does not want to be managed by a dashboard.
+
 ## the request is spoken and vague
 
 "kal subah bartan aur jharu pocha" is a complete instruction to a household and an incomplete one to software. it implies five things at once:

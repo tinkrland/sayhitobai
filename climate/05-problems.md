@@ -1,6 +1,6 @@
 # 05 · problems
 
-fifteen problems the loop creates. each one is a thing the household currently does with her own morning.
+sixteen problems the loop creates. each one is a thing the household currently does with her own morning.
 
 ### p1 · the request is spoken and vague
 "kal subah bartan" is complete to her, incomplete to software.
@@ -34,9 +34,9 @@ a badli who arrives without context, and a regular who must not lose her place.
 bartan before cooking, pocha after both, the aya on her own clock.
 **build:** the dependency matrix that already exists: one person's delay moves the others, and the household is told once, not four times.
 
-### p9 · the household's own number
-calls must look like the household calling, not a call centre, and the household must not be rung by its own assistant.
-**build:** calls placed through the household's number, one outbound ladder, and a rule that the household is messaged, never dialled, by us.
+### p9 · the number the bai sees
+the system places the call, not the household: the consumer never dials, and never gets dialled by her own assistant. but the worker should see a stable, recognisable number rather than a new one every time.
+**build:** one number provisioned per household and kept stable, one outbound ladder from it, and a hard rule that the household is messaged, never called, by us.
 
 ### p10 · the elderly user's comprehension
 one message, her script, her language, no jargon, no amount she did not agree to.
@@ -61,3 +61,7 @@ the worker is downstairs and the guard will not let her up without a name and a 
 ### p15 · the calendar
 a confirmed appointment that lives only in a whatsapp thread is half-confirmed.
 **build:** the appointment written to the household's calendar (ics or google) with the worker's name, plus the message that says the same thing.
+
+### p16 · the quiet default
+a child abroad does not want a play-by-play, and a parent does not want to be managed. "informed only when needed" has to mean something exact, or it means either spam or silence.
+**build:** a notify policy per household: the card goes to the person in the house, and the configurer is told for no-coverage, a rate change, a replacement needing approval, and a missed routine. nothing else.

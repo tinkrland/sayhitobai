@@ -59,10 +59,10 @@ this folder is the problem space, written down before it becomes code. each file
 
 | file | what it covers |
 | --- | --- |
-| `01-culture.md` | who asks and how: the household, the elderly user, the spoken request, why the loop exists, what "done" means |
+| `01-culture.md` | who asks and how: the three kinds of household, who is told what, the spoken request, why the loop exists, what "done" means |
 | `02-weather.md` | the indian calendar: festival surges, monsoon no-shows, village trips |
 | `03-labour-law.md` | there is no employment paperwork here: police verification, a reference, care liability, cash |
 | `04-market.md` | saved numbers, service centres, nearby providers, the society gate |
-| `05-problems.md` | fifteen problems the loop creates, each with what we build |
+| `05-problems.md` | sixteen problems the loop creates, each with what we build |
 | `06-backend-deltas.md` | request intake, the provider graph, the call ladder, the card and the calendar |
 | `07-open-questions.md` | the decisions only the founder can make, with a default each |

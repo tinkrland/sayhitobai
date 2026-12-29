@@ -31,13 +31,15 @@ voice note (indic) -> need -> provider ladder -> calls -> confirmed -> card + ca
 | `confirmations` | worker name, arrival, rate, work, gate details, card sent at | p5, p10 |
 | `calendar_events` | provider event id, ics uid, household calendar | p15 |
 | `disputes` | rate, scope, damage, who said what | p12 |
+| `notify_policy` | who gets the card, who gets decisions, quiet hours, escalation rules | p16 |
+| `household_setup` | configurer, trusted workers, centres, languages, parent contact | p1, p4 |
 
 ## changes to what exists
 
 * **`app/calling`**: add a `request` intake step in front of the goal, so a need can be built from a voice note rather than from a structured booking.
 * **`app/coordination/notify.py`**: the card gains a gate block (already there), a rate line, and an optional voice note in the household's language. nothing about amounts she did not agree to.
 * **`app/coordination/shifts.py`**: after confirmation, write the appointment to the calendar; keep the pulse/retry/cascade untouched.
-* **caller id**: a config value per household: the number the calls go out from, which is the household's own.
+* **caller id**: one number provisioned per household and kept stable, so the bai recognises it. the system places the call; the consumer neither dials nor is dialled.
 * **`app/languages.py`**: household language for the card, worker language for the call, already implemented with the borrowed-voice note.
 
 ## new routes
@@ -46,6 +48,7 @@ voice note (indic) -> need -> provider ladder -> calls -> confirmed -> card + ca
 POST /v1/requests                 a voice note or text, in any indic language
 GET  /v1/requests/{id}            the parsed need and what is still unknown
 POST /v1/providers                add a saved number, a centre or a nearby provider
+POST /v1/households/{id}/setup     configure once: trusted workers, centres, languages, contacts, notify policy
 POST /v1/shifts/{id}/calendar     write the appointment to the household calendar
 GET  /v1/households/{id}/attempts the call ladder, honestly
 ```

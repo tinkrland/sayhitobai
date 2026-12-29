@@ -1,12 +1,12 @@
 # 07 · open questions
 
-ten decisions that shape the build, each with the default i would take so work can continue either way.
+eleven decisions that shape the build, each with the default i would take so work can continue either way.
 
 1. **first city?**
    default: **delhi ncr** (noida, gurgaon, ghaziabad). the centre requirements already assume society, tower and flat conventions, and the density of both households and workers is highest there.
 
 2. **whose number do the calls come from?**
-   default: **the household's own**, one number per household, so the bai recognises it. a shared platform number is the fallback only if a household has no number to lend.
+   default: **ours, one number provisioned per household and kept stable**, because the system places the call and the consumer never dials. the number is per household so the bai sees the same caller every morning.
 
 3. **saved numbers or centres first?**
    default: **saved numbers first, always.** the centres exist for the days the saved numbers fail, and the ladder should reflect that.
@@ -31,3 +31,6 @@ ten decisions that shape the build, each with the default i would take so work c
 
 10. **who answers the household when nothing is confirmed?**
     default: **a human on whatsapp within fifteen minutes during service hours**, and an honest out-of-hours message otherwise. the trust is built in that first reply.
+
+11. **when is the person who configured the household told?**
+    default: **no-coverage, a rate change, a replacement needing approval, a missed routine.** everything else stays quiet: the card goes to the person in the house, and the configurer gets a summary only if they ask for one.
