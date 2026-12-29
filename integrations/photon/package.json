@@ -1,0 +1,16 @@
+{
+  "name": "sayhitobai-photon-bridge",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "description": "Photon WhatsApp bridge for the sayhitobai backend",
+  "scripts": {
+    "start": "node bridge.mjs"
+  },
+  "dependencies": {
+    "@photon-ai/whatsapp-business": "^0.1.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

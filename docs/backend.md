@@ -1,0 +1,212 @@
+# sayhitobai backend
+
+Domestic help coordination for desi households. A household says what it needs,
+in its own language. The service calls the local centres around them, gets a firm
+yes with a name and a time, and sends one WhatsApp message with who is coming,
+when, for how long, what it costs and what it covers.
+
+Built for the household that will not track a thread, open an app or follow up
+every day. They say it once, and they get told when it is arranged.
+
+## What is and is not ours
+
+| piece | who | why |
+| --- | --- | --- |
+| household speech, understanding, translation | Sarvam AI | Indic languages end to end |
+| goal, schema, the conversation, the answer | us | this is the product |
+| the call itself (dial, audio) | a rail | not this service's job |
+| telling the household | Photon (WhatsApp) | one message, repliable |
+
+CALL-E's open source code was checked before any of this was written. What is
+public is a skill, SDKs, docs, plugins and an in-process double
+(`awesome-phone-call-agents/apps/python/firstbell/calle_double`), whose own
+docstring says it "never dials anyone". There is no dialer in the open source.
+So the shape is borrowed and the calling is ours: `app/calling/` is the part the
+hosted services do for you.
+
+The task contract in `app/calling/task.py` is adapted from
+`callheavy/src/task.py` in tinkrland/heyphony, which had already worked out that a
+call is a goal, a `must_collect` schema, a success condition and a language. The
+envelope vocabulary (`result_status`, `call_outcome`) is CALL-E's, credited and
+produced locally.
+
+## The loop
+
+```
+voice note / text -> Sarvam STT -> Sarvam LLM -> request row (society, flat, BHK,
+                                                  bathrooms, family, frequency...)
+        |
+        rank centres by area, service, history
+        |
+        for each: goal + schema -> rail -> envelope -> schema validated locally
+        |
+   bookable? -> booking -> cancel the others -> translate -> Photon -> WhatsApp
+        |
+   no answer / not bookable -> follow-up round, then widen the pool
+```
+
+States: `received -> structured -> searching -> confirmed | unfilled`, plus
+`cancelled`. An attempt is `queued -> calling -> confirmed | declined | no_answer |
+failed | cancelled`.
+
+## What a centre actually needs
+
+Researched from how agencies and placement centres in metros work:
+
+* a centre routes by walking distance, so it wants the society or tower and the
+  flat, not just the city;
+* pricing moves with area, BHK, number of family members, hours and whether it is
+  daily or monthly (Bangalore part time runs 2,500 to 5,000 a month for one slot,
+  live in 15,000 to 25,000);
+* most centres charge about a month's pay as commission and promise a replacement
+  inside a window, so the window is the field worth asking;
+* gated societies ask for ID and police verification before a gate pass, so
+  "police verified" is a real question with a real answer;
+* cooking is staffed and priced by veg or non veg and by meals;
+* a trial visit and a notice period are normal, and asking up front is what stops
+  the daily "is she coming today" call.
+
+That is encoded in `app/calling/requirements.py`: 18 household fields, a 17 field
+centre schema, and `BOOKABLE_REQUIRED`, the three things that make a yes real
+(`can_serve`, `arrival_time`, `worker_name`). Fields the family did not answer are
+not blockers at intake; they become questions on the call.
+
+## Decisions worth knowing
+
+**A yes is not a booking.** `CentreAnswer.bookable` needs a person and a time. A
+centre that says yes without either is followed up, never booked.
+
+**Only `can_serve` is required in the schema.** Requiring an arrival time would
+make a valid decline fail validation. Completeness is enforced by the booking
+gate, not by the schema.
+
+**Unknown is not zero.** "No commission" is 0, "we cannot verify" is false, and
+silence is neither. The extraction prompt says so explicitly, because a model will
+otherwise happily report a free agency and an unverified worker.
+
+**The answer is assembled from the transcript.** Turn by turn capture keeps the
+call responsive, but a model that spends a turn asking a follow-up forgets what it
+was just told. `finalize()` re-reads the whole transcript before the schema check.
+
+**Dates are computed, not generated.** The model reports what it heard ("kal") and
+the calendar arithmetic happens in code.
+
+**A rail that is not configured refuses.** `NullRail` returns
+`provider_unavailable`. A silent no is how a coordination service quietly stops
+coordinating.
+
+**The household hears something either way.** Confirmed gets the arrangement;
+nothing found gets an honest message and a request for another day.
+
+## Layout
+
+```
+app/
+  calling/
+    task.py          goal + schema + validator + envelope (adapted from callheavy)
+    requirements.py  what centres need, and the booking gate
+    plan.py          request -> task, spoken opening, agent prompt
+    agent.py         the goal oriented call: slots, turns, finalize
+    rail.py          SimulatedRail, HttpRail, NullRail
+  services/
+    sarvam.py        STT, extraction, translation, TTS
+    photon.py        WhatsApp message + inbound replies + intent
+  orchestration/engine.py   intake, dispatch, confirm, follow-ups
+  main.py            FastAPI routes
+integrations/photon/bridge.mjs   Photon send bridge (dry mode without credentials)
+tests/test_calling.py    contract, plan, agent, photon
+tests/test_flow.py       five end-to-end scenarios
+scripts/smoke_calling.py live Sarvam check of intake + one agent turn
+```
+
+## Configuration
+
+```bash
+cp .env.example .env
+export SARVAM_API_KEY=...            # already in the sandbox env
+export SAYHITOBAI_RAIL_URL=...       # where calls are actually placed
+export SAYHITOBAI_PHOTON_BRIDGE=http://127.0.0.1:8788
+node integrations/photon/bridge.mjs  # dry mode until Photon credentials exist
+uvicorn app.main:app --port 8000
+```
+
+With no rail URL the service runs `SimulatedRail`, so the whole flow works on a
+fresh checkout. With no Photon credentials the bridge writes messages to
+`photon-outbox.jsonl`, so the WhatsApp step is verifiable before an account exists.
+
+## The morning: the failure cases
+
+A booking is not a shift showing up at the door. `app/coordination/` owns the gap,
+and every rule in it comes from a failure the product spec names.
+
+| failure | what the code does | where |
+| --- | --- | --- |
+| the polite "haan" | `assess` reads the whole call, needs a clock time, and a hedge or a no after a yes wins. No time, no booking: the attempt stays `tentative` and the other centres are left warm | `commitment.py`, `engine.py` |
+| the agency hand-off illusion | after a yes the specific worker is called and must know the address, the time and the scope before the shift is `confirmed` | `shifts.verify_worker` |
+| silent ghosting | pulse at 06:30 on the worker's schedule, retry 06:45, cascade 07:00 | `shifts.pulse`, `tick` |
+| the unannounced badli | a substitute's name and number are captured, that person is called, and both the parent and the child are told the person changed | `shifts._adopt_substitute` |
+| "bas nikal rahi hoon" | a vague delay is refused and a clock time is asked for; a real one updates `eta_at` and the parent's card | `commitment.drift_eta`, `shifts.apply_delay` |
+| the gate bottleneck | every parent card carries the worker's full name, number and the agency reference | `notify.parent_card` |
+| the multi-house domino | a ranked bench per household: regular, then known substitutes, then up to three agencies. A 07:00 dropout cascades without a human | `shifts.bench`, `shifts.cascade` |
+| the elderly parent gap | the parent gets one message, inside their wake window, only when someone is locked in. Failed calls and re-routing are silent to them. The child gets replacements and escalations | `notify.py`, `shifts._deliver` |
+| a silent no-show | arrival check 15 minutes after start, plus a gentle check-in to the parent; a "nahi" from them cascades again | `shifts.arrival_check`, `/v1/webhooks/photon` |
+
+Two rules make this safe to run on a timer:
+
+**One clean message.** Before a new parent card is written, any parent message
+still waiting to go out is cancelled (`repo.supersede_shift_messages`). If the
+bench runs out, the held card is withdrawn rather than delivered, so nobody wakes
+up to "kaam set hai" for a shift that no longer exists.
+
+**A late tick catches up.** `_advance` runs every overdue step in order, so a
+scheduler that wakes at 07:01 still does the 06:30 pulse, the 06:45 retry and the
+07:00 cascade in one pass. Each step clears its own timestamp, which is what makes
+repeated ticks idempotent.
+
+## Routes
+
+`POST /v1/requests`, `POST /v1/requests/voice`, `GET /v1/requests/{id}`,
+`GET /v1/requests/{id}/call-plan` (the goal and the fields, no call),
+`POST /v1/requests/{id}/dispatch`, `POST /v1/requests/{id}/cancel`,
+`POST /v1/requests/{id}/voice-note` (read it back aloud),
+`POST /v1/webhooks/photon` (household replies: cancel, reschedule, ack),
+`GET|POST /v1/providers`, `POST /v1/admin/followups/tick`, `GET /v1/outbox`,
+`GET /v1/languages`, `GET /health`.
+
+Households and the morning:
+
+`POST /v1/households` (household, parent and child contacts, saved workers and
+substitutes in one call), `GET /v1/households/{id}`, `POST /v1/shifts` (creates the
+shift and verifies the worker immediately), `GET /v1/shifts/{id}` (with events and
+messages), `POST /v1/shifts/{id}/pulse`, `POST /v1/shifts/{id}/delay`,
+`POST /v1/admin/tick` (everything due right now).
+
+## Verified
+
+* `tests/test_coordination.py`: nine scenarios, all offline: the polite haan, vague
+  delays, worker lock-in with the parent card held to the wake window, an agency
+  promise that never reached the worker, 06:30 and 06:45 silence ending in a 07:00
+  cascade, a bench that runs out and escalates to the child while the parent hears
+  nothing, a substitute verified rather than trusted, a real eta replacing a vague
+  one, and an arrival check that catches a silent no-show
+
+* `tests/test_calling.py`: unsupported schemas refused, validator catches type,
+  enum, required and invented fields, envelope states, the plan carries the
+  researched fields, the booking gate, the agent loop, a transcript-only rail, and
+  Photon intent parsing
+* `tests/test_flow.py`: five scenarios, all offline: confirm (with commission,
+  replacement and verification in the message), everyone declines, no answer then
+  follow-up, partial yes, and a Tamil household getting a Tamil confirmation
+* live Sarvam: a casual Hindi message extracts society, flat, 2BHK, 2 bathrooms,
+  4 people, daily, police verification required; the agent answers a real centre
+  in Hindi, asks about verification, and the finished transcript assembles into a
+  bookable result
+* Photon bridge: dry mode sends and appends to the outbox file
+
+## Not built yet
+
+* the rail itself: heyphony's `callheavy` (baresip + our own client) is the branch
+  this plugs into, and `HttpRail` is already the seam for it
+* Photon credentials, so messages are dry run today
+* a centre directory worth calling, and the price data to rank on
+* an inbound path for a centre calling back
