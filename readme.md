@@ -1,10 +1,31 @@
 # sayhitobai
 
-sayhitobai is domestic help coordination infrastructure that handles the messy, recurring phone-call loop of getting reliable household help (jharu-pocha, bartan, cooking, aya, elder care) to actually show up at the door.
+in many desi households, arranging domestic help is a recurring coordination challenge, especially for elderly people who rely on   workers for jharu-pocha, bartan, cooking, other household needs. between calling different agencies, checking availability, following up with workers who ask to be contacted again, & confirming who is actually coming and when, a simple household requirement can turn into a surprisingly time-consuming task. 
 
-instead of giving families another directory of phone numbers to dial themselves, sayhitobai talks directly to saved workers, substitutes, and local service centres in indic languages (using sarvam.ai) making the 6:30 am confirmation calls, chasing down callbacks, verifying last-minute replacements, and sending a single clear confirmation message once someone is actually locked in.
+> sayhitobai recognizes how hiring someone to do chores has somehow become a chore in itself and handles the ever-so-familiar going-around-in-circles bit. by doing the chasing for you and making all the dreaded calls you'd have to make just to make sure the maid is actually coming tomorrow, it lets you sit back and relax.
+
+rather than giving families another directory of phone numbers to dial themselves, sayhitobai talks directly to saved workers, substitutes, and local service centres in indic languages making the 6:30 am confirmation calls, chasing down callbacks, verifying last-minute replacements, and sending a single clear confirmation message once someone is actually locked in. it handles coordination itself, so households can spend less time arranging help and more time getting on with their day.
 
 ---
+
+ <img width="60%" height="60%" alt="image" align="left" src="https://github.com/user-attachments/assets/34db7270-3c7e-411e-af4e-70c7a12b0fcb" />
+
+## modality
+
+### localization
+⠀- indus languages (sarvam.ai + livekit) <br>
+⠀- transliterated languages into latin script <br>
+⠀- hinglish/other mashups
+
+### contact surfaces
+⠀- whatsapp (photon.codes) <br>
+⠀- imessage/rcs fallback (photon.codes) <br>
+⠀- no separate app or dashboard
+
+### calling
+⠀- phone call (heycall-e.com + heyphony)
+
+<br>
 
 ## who sayhitobai is built for
 
