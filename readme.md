@@ -110,3 +110,16 @@ rather than giving families another directory of phone numbers to dial themselve
 
 ## the attempt
 we've seen how ai has mastered busywork calls in the recent months, but, only in the world where words mean things. sayhitobai is built for the unique desi landscape and the world where words and "yes" don't mean anything. it abstracts away the daily running around of keeping up with your existing workers, substitutes, and local agencies by handling the 6:30 am "aaj aa rahi ho na?" check-ins, chasing callbacks, and re-verifying every time an aya or maid changes. instead of you spending mornings managing polite non-commitments across languages, sayhitobai absorbs the entire follow-up loop in the background and delivers one clean confirmation once someone is actually locked in.
+<br>
+
+## the aim
+### rules over models
+instead of just making a twilio wrapper that's an easier build, our intent is to make it so deterministic logic handles routine steps. the llm steps in only where reasoning is needed. while most ai agent builders are obsessed with giving llms more autonomy and letting them figure everything out end-to-end. we're arguing the exact opposite for high-context, non-western social environments: the less cultural autonomy we give the raw model and the more you encode local social reality into deterministic rules, the more human and reliable the system actually feels. 
+
+in the indian domestic coordination, literal translation fails because register, prosody, and indirectness carry the actual meaning. a western-trained llm hears "haan didi" and translates it as yes, missing that the speaker is actually stalling, deflecting, or setting up a conditional escape hatch.
+to ground the system so deterministic logic never gets fooled by polite phrasing, we can organize the linguistic reality into five core speech-act categories across hindi, punjabi, marathi, bengali and malyalam (v1) mapping the surface words to their true operational intent and the exact conversational probe needed to resolve ambiguity.
+- commitment spectrum
+- proxy / centre deflections (service centre speech acts)
+- time compression and arrival drift (indian *stetchable* time)
+- substitution (*badli*) and leave signals
+- scope boundary & implicit pushback cues
