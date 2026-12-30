@@ -56,7 +56,7 @@ def world(region: str = "bengal"):
     return conn, household
 
 
-async def care_shift(conn, household, sender, rails, *, mode=ShiftMode.care.value,
+async def care_shift(conn, household, sender, rails, *, mode=ShiftMode.aya.value,
                      now=None, anchors=None, **rest):
     terms = {"rest_included": True, "rest_hours": 1.0, "rest_clock": "14:00",
              "lunch_at_house": True}
@@ -109,8 +109,8 @@ def test_regional_default_only_where_nothing_was_said() -> None:
 
 
 def test_care_is_chased_earlier_than_a_chore() -> None:
-    care_times = shift_ops.plan_times("2026-12-30", "08:00", "Asia/Kolkata", mode="care")
-    task_times = shift_ops.plan_times("2026-12-30", "08:00", "Asia/Kolkata", mode="task")
+    care_times = shift_ops.plan_times("2026-12-30", "08:00", "Asia/Kolkata", mode="aya")
+    task_times = shift_ops.plan_times("2026-12-30", "08:00", "Asia/Kolkata", mode="bai")
     assert care_times["pulse_at"].startswith("2026-12-30T00:30"), care_times  # 06:00 IST
     assert task_times["pulse_at"].startswith("2026-12-30T01:00"), task_times  # 06:30 IST
     assert care_times["escalate_at"] < task_times["escalate_at"], (

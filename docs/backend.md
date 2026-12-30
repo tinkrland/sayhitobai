@@ -202,10 +202,10 @@ delivered, never while it is held for the wake window.
 
 ## v1 and v2: two shapes of work, two sets of rules
 
-v1 chores bend, v2 care shifts do not. The difference is in the data, not in a
+bai chores bend, aya shifts do not. The difference is in the data, not in a
 setting somewhere.
 
-| | v1 task shift | v2 care shift |
+| | bai shift | aya shift |
 | --- | --- | --- |
 | length | 1 to 2.5 hours | 6 to 12 hours, end clock required |
 | unit | an output: bartan, jharu, pocha, a meal | a window with routines inside it |
@@ -289,7 +289,7 @@ anchors and rest terms are settled.
 
 ## Verified
 
-* `tests/test_care.py`: six scenarios: a care shift that cannot be created until
+* `tests/test_care.py`: six scenarios: an aya shift that cannot be created until
   its clock, anchors and rest terms are settled; regional rest defaults for
   Bengal, Odisha and Assam; care chased two hours ahead and checked ten minutes
   in; a missed 10:00 medicine reaching the child once; the card writing out the

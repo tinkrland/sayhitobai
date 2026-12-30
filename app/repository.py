@@ -678,7 +678,7 @@ def insert_shift(conn: sqlite3.Connection, values: dict) -> Shift:
         "service": values.get("service", ""),
         "scope_includes": dumps(values.get("scope_includes", [])),
         "scope_excludes": dumps(values.get("scope_excludes", [])),
-        "mode": values.get("mode", "task"),
+        "mode": values.get("mode", "bai"),
         "end_clock": values.get("end_clock", ""),
         "anchors": dumps([a.model_dump() if hasattr(a, "model_dump") else a
                           for a in (values.get("anchors") or [])]),
@@ -791,7 +791,7 @@ def upsert_docket(conn: sqlite3.Connection, values: dict) -> Docket:
         values.get("worker_phone", ""),
         values.get("worker_role", ""),
         dumps(values.get("days", [])),
-        values.get("mode", "task"),
+        values.get("mode", "bai"),
         values.get("start_clock", "07:00"),
         values.get("end_clock", ""),
         float(values.get("duration_hours", 1.5)),

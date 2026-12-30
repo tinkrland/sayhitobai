@@ -220,8 +220,8 @@ class OutboxMessage(BaseModel):
 
 
 class ShiftMode(str, Enum):
-    task = "task"   # v1: an output, with a little flexibility
-    care = "care"   # v2: a clock, and somebody waiting on it
+    bai = "bai"   # a job with a little flexibility: bartan, jharu-pocha, cooking
+    aya = "aya"   # a clock somebody is waiting on: 8, 12 or 24 hours of care
 
 
 class Anchor(BaseModel):
@@ -328,7 +328,7 @@ class Shift(BaseModel):
     service: str = ""
     scope_includes: list[str] = Field(default_factory=list)
     scope_excludes: list[str] = Field(default_factory=list)
-    mode: str = ShiftMode.task.value
+    mode: str = ShiftMode.bai.value
     end_clock: str = ""
     anchors: list[Anchor] = Field(default_factory=list)
     anchor_checked: list[str] = Field(default_factory=list)
@@ -368,7 +368,7 @@ class Docket(BaseModel):
     worker_name: str = ""
     worker_phone: str = ""
     worker_role: str = ""            # bartan_bai, cook, aya, bai
-    mode: str = ShiftMode.task.value
+    mode: str = ShiftMode.bai.value
     days: list[int] = Field(default_factory=list)   # 0=Mon .. 6=Sun
     start_clock: str = "07:00"
     end_clock: str = ""

@@ -334,6 +334,11 @@ def connect(path: str | None = None) -> sqlite3.Connection:
 def init_db(conn: sqlite3.Connection) -> None:
     conn.executescript(SCHEMA)
     conn.executescript(SCHEMA_V2)
+    # the two service categories are named as the household names them
+    for table in ("shifts", "dockets"):
+        conn.execute(f"UPDATE {table} SET mode = 'bai' WHERE mode = 'task'")
+        conn.execute(f"UPDATE {table} SET mode = 'aya' WHERE mode = 'care'")
+    conn.commit()
     _add_missing_columns(conn)
 
 

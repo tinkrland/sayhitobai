@@ -130,7 +130,7 @@ class HouseholdIn(BaseModel):
 
 class DocketIn(BaseModel):
     id: str | None = None
-    mode: str = "task"
+    mode: str = "bai"
     service: str = "bartan"
     worker_name: str = ""
     worker_phone: str = ""
@@ -444,7 +444,7 @@ def create_app(
             raise HTTPException(status_code=404, detail="unknown household")
         values = payload.model_dump()
         applied: dict = {}
-        if values.get("mode") == "care":
+        if values.get("mode") == "aya":
             # Where nothing was said about lunch and rest, the region answers.
             if not values.get("rest_included") and not values.get("awake_watch"):
                 defaults = care_policy.regional_default(values.get("region") or household.region)
@@ -494,11 +494,11 @@ def create_app(
         if household is None:
             raise HTTPException(status_code=404, detail="unknown household")
         shifts = [s for s in repo.list_household_shifts(conn, household_id)
-                  if (s.mode or "task") == "care"]
+                  if (s.mode or "bai") == "aya"]
         return {
             "household_region": household.region,
             "dockets": [d.model_dump() for d in repo.list_dockets(conn, household_id)
-                        if (d.mode or "task") == "care"],
+                        if (d.mode or "bai") == "aya"],
             "shifts": [
                 {**s.model_dump(), "terms": care_policy.terms(s)} for s in shifts
             ],
@@ -776,7 +776,7 @@ def shift_payload(conn: sqlite3.Connection, shift_id: str) -> dict:
         raise HTTPException(status_code=404, detail="unknown shift")
     return {
         "shift": shift.model_dump(),
-        "terms": care_policy.terms(shift) if (shift.mode or "task") == "care" else None,
+        "terms": care_policy.terms(shift) if (shift.mode or "bai") == "aya" else None,
         "events": repo.list_shift_events(conn, shift_id),
         "messages": [m.model_dump() for m in repo.list_shift_outbox(conn, shift_id)],
     }

@@ -113,7 +113,7 @@ def care_card(shift: Shift, household: Household, contact: Contact) -> str:
 
 def parent_card(shift: Shift, household: Household, contact: Contact) -> str:
     """The one message the parent gets. Readable, and enough for the gate."""
-    if (shift.mode or "task") == "care":
+    if (shift.mode or "bai") == "aya":
         return care_card(shift, household, contact)
     name = shift.substitute_name or shift.worker_name
     clock = shift.eta_at and _clock_of(shift.eta_at, household.timezone) or shift.arrival_clock

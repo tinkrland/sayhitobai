@@ -66,3 +66,8 @@ this folder is the problem space, written down before it becomes code. each file
 | `05-problems.md` | sixteen problems the loop creates, each with what we build |
 | `06-backend-deltas.md` | request intake, the provider graph, the call ladder, the card and the calendar |
 | `07-open-questions.md` | the decisions only the founder can make, with a default each |
+
+the fieldwork behind these files, with sources, lives at
+[`research/india-domestic-help.md`](../research/india-domestic-help.md): what a bai,
+an aya, a badli and an agency actually are, what placement agencies charge, what
+diwali costs, and where the platform models break.

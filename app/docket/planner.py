@@ -50,7 +50,7 @@ def duration_for(docket: Docket, overrides: dict) -> float:
 
 def rest_for(docket: Docket, household: Household) -> dict:
     """The house's terms, with the regional default only where nothing was said."""
-    if (docket.mode or "task") != "care":
+    if (docket.mode or "bai") != "aya":
         return {}
     terms = {
         "rest_included": docket.rest_included,
@@ -161,7 +161,7 @@ async def materialise(
                 settings=settings,
                 now=now,
                 verify=verify_today and offset == 0,
-                mode=docket.mode or "task",
+                mode=docket.mode or "bai",
                 end_clock=docket.end_clock,
                 anchors=list(docket.anchors or []),
                 rest=rest_for(docket, household),
@@ -222,7 +222,7 @@ def week_ahead(conn, household: Household, *, days: int = 7, now: datetime | Non
                 "service": docket.service,
                 "worker": docket.worker_name,
                 "clock": (overrides_for(docket, day).get("start_clock") or docket.start_clock),
-                "mode": docket.mode or "task",
+                "mode": docket.mode or "bai",
                 "end_clock": docket.end_clock,
                 "duration_hours": duration_for(docket, overrides_for(docket, day)),
                 "shift_id": shift.id if shift else None,

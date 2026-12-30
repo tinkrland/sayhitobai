@@ -60,14 +60,14 @@ def _local(service_date: str, clock: str, zone: str) -> datetime:
     return datetime(day.year, day.month, day.day, hour, minute, tzinfo=notify.tz(zone))
 
 
-def plan_times(service_date: str, arrival_clock: str, zone: str, mode: str = "task") -> dict:
+def plan_times(service_date: str, arrival_clock: str, zone: str, mode: str = "bai") -> dict:
     """When to pulse, retry, escalate and check arrival, all in UTC.
 
     A care shift is chased earlier and checked sooner: somebody is in bed
     waiting, and a replacement still has to be able to reach the house.
     """
     arrival = _local(service_date, arrival_clock, zone)
-    if mode == ShiftMode.care.value:
+    if mode == ShiftMode.aya.value:
         pulse = arrival - timedelta(minutes=care.CARE_PULSE_LEAD_MIN)
         return {
             "pulse_at": _iso(pulse),
@@ -172,7 +172,7 @@ async def create_shift(
     request_id: str | None = None,
     now: datetime | None = None,
     verify: bool = True,
-    mode: str = "task",
+    mode: str = "bai",
     end_clock: str = "",
     anchors: list | None = None,
     rest: dict | None = None,
@@ -645,7 +645,7 @@ async def _advance(conn, shift, household, *, rail_for, sarvam, sender, now, rep
             report["cascaded"].append(shift.id)
             continue
 
-        if shift.mode == ShiftMode.care.value and shift.status in {
+        if shift.mode == ShiftMode.aya.value and shift.status in {
             ShiftStatus.confirmed.value, ShiftStatus.arrived.value, ShiftStatus.tentative.value
         }:
             if await anchor_check(conn, shift, household, rail_for=rail_for, sarvam=sarvam,

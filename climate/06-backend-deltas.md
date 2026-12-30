@@ -19,7 +19,7 @@ voice note (indic) -> need -> provider ladder -> calls -> confirmed -> card + ca
 * `app/calling`: the goal, `must_collect` schema, success condition, the whole-call commitment read, centre requirements, the rail abstraction with no dialer;
 * `app/coordination`: commitment filtering, verification of the actual person, pulse/retry/cascade, drift, arrival check, ranked fallback, the parent card;
 * `app/docket`: rhythm, leave and coverage in trust order, the dependency matrix, the reciprocity ledger;
-* `app/care`: v2 aya shifts with anchors and rest terms.
+* `app/care`: aya shifts with anchors and rest terms.
 
 ## what is new
 
