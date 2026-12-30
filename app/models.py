@@ -67,7 +67,7 @@ class HelpRequestDraft(BaseModel):
     """What Sarvam pulls out of a household's voice note or message.
 
     Only what the family can reasonably know. The things a centre needs that a
-    family may not think of (bathrooms, replacement window) are
+    family may not think of (bathrooms, gate pass) are
     either left empty here and asked on the call, or asked at intake if the
     extraction heard them.
     """
@@ -188,7 +188,6 @@ class Booking(BaseModel):
     frequency: str = ""
     rate_rupees: float | None = None
     rate_basis: str = ""
-    replacement_days: float | None = None
     police_verified: bool | None = None
     # who vouched for this worker: the agency name the guard will hear at the gate
     reference_name: str = ""

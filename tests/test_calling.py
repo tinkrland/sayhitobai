@@ -107,7 +107,7 @@ def test_extract_prompt_is_deterministic() -> None:
     item = build_task(make_request(), PROVIDER, call_language("hi-IN"))
     prompt = contract.extract_prompt(item, [{"speaker": "centre", "text": "haan", "offset": 1}])
     assert "answer these fields" in prompt
-    assert "rate_amount" in prompt and "replacement_days" in prompt
+    assert "rate_amount" in prompt and "arrival_time" in prompt
     assert "centre: haan" in prompt
     assert contract.extract_prompt(item, []) == contract.extract_prompt(item, [])
     print("contract: extraction prompt")
@@ -120,7 +120,7 @@ def test_plan_carries_the_researched_fields() -> None:
     for needle in ("Godavari Apartments", "2BHK", "2 bathrooms", "4 people", "every day", "2 hours"):
         assert needle in goal, (needle, goal)
     assert "police verified" in goal
-    assert "rate" in item["success"] and "replacement window" in item["success"]
+    assert "rate" in item["success"] and "who they will send" in item["success"]
     assert "police verified" in item["notes"]
     assert item["must_collect"]["required"] == ["can_serve"]
 

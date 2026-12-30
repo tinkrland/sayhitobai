@@ -159,12 +159,11 @@ async def scenario_confirm() -> None:
     assert booking.arrival_time == "07:30"
     assert booking.rate_rupees == 400 and booking.rate_basis == "monthly"
     assert booking.rate_rupees == 400
-    assert booking.replacement_days == 15
     assert booking.police_verified is True
     assert booking.service_date == "2026-12-30"
 
     body = sender.sent[0][1]
-    for needle in ("Sunita Devi", "07:30", "₹400", "Replacement", "Police verified"):
+    for needle in ("Sunita Devi", "07:30", "₹400", "Police verified"):
         assert needle in body, (needle, body)
 
     attempts = repo.list_attempts(conn, request.id)

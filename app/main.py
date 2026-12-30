@@ -28,7 +28,6 @@ from .docket import coverage as coverage_ops
 from .docket import planner as docket_planner
 from .docket import scheduler as docket_scheduler
 from .db import connect, init_db
-from . import household_surface as home
 from .languages import SARVAM_LANGUAGES, call_language, language_name, normalize_household_language
 from .models import RequestStatus
 from .orchestration import engine
@@ -47,50 +46,6 @@ class ProviderIn(BaseModel):
     city: str = ""
     active: bool = True
     priority: int = 100
-
-
-class NumberIn(BaseModel):
-    e164: str
-    forward_to: str = ""
-    provider_ref: str = ""
-
-
-class ForwardIn(BaseModel):
-    forward_to: str
-    mode: str = "always"
-
-
-class TransferIn(BaseModel):
-    note: str = ""
-
-
-class PolicyIn(BaseModel):
-    card_to_role: str | None = None
-    decisions_to_role: str | None = None
-    quiet_start: str | None = None
-    quiet_end: str | None = None
-
-
-class CalendarIn(BaseModel):
-    starts_at: str
-    ends_at: str
-    summary: str = ""
-    location: str = ""
-    description: str = ""
-
-
-class DisputeIn(BaseModel):
-    kind: str
-    raised_by: str
-    detail: str = ""
-    agreed_amount: float | None = None
-    claimed_amount: float | None = None
-    request_id: str = ""
-    shift_id: str = ""
-
-
-class ResolveIn(BaseModel):
-    resolution: str
 
 
 class ContactIn(BaseModel):
@@ -341,7 +296,6 @@ def create_app(
             "must_collect": agent.item["must_collect"],
             "opening_line": agent.greeting(),
             "language": {"locale": language.locale, "spoken": language.spoken_name},
-            "from_number": home.caller_id_for(conn, request.household_id),
         }
 
     @app.post("/v1/requests/{request_id}/dispatch")
@@ -602,103 +556,6 @@ def create_app(
     async def outbox(request_id: str) -> list[dict]:
         return [m.model_dump() for m in repo.list_outbox(conn, request_id)]
 
-
-    # -- the number the household keeps ------------------------------------
-    @app.post("/v1/households/{household_id}/number", status_code=201)
-    async def provision_household_number(household_id: str, payload: NumberIn) -> dict:
-        try:
-            number = home.provision_number(
-                conn, household_id, payload.e164,
-                forward_to=payload.forward_to, provider_ref=payload.provider_ref,
-            )
-        except ValueError as exc:
-            raise HTTPException(status_code=400, detail=str(exc)) from exc
-        return {"number": number, "turnkey": True, "note": "the household owns this number and may take it with them"}
-
-    @app.get("/v1/households/{household_id}/number")
-    async def get_household_number(household_id: str) -> dict:
-        number = repo.get_household_number(conn, household_id)
-        if number is None:
-            raise HTTPException(status_code=404, detail="no number provisioned for this household")
-        return {"number": number, "recent_calls": repo.list_call_events(conn, household_id, limit=10)}
-
-    @app.post("/v1/numbers/{number_id}/forward")
-    async def set_number_forwarding(number_id: str, payload: ForwardIn) -> dict:
-        try:
-            number = home.set_forwarding(conn, number_id, payload.forward_to, payload.mode)
-        except ValueError as exc:
-            raise HTTPException(status_code=400, detail=str(exc)) from exc
-        if number is None:
-            raise HTTPException(status_code=404, detail="unknown number")
-        return {"number": number}
-
-    @app.post("/v1/numbers/{number_id}/transfer")
-    async def transfer_number(number_id: str, payload: TransferIn) -> dict:
-        number = home.transfer_number(conn, number_id, note=payload.note)
-        if number is None:
-            raise HTTPException(status_code=404, detail="unknown number")
-        return {"number": number, "note": "the number stays with the household"}
-
-    @app.post("/v1/webhooks/heyphony/cdr")
-    async def heyphony_cdr(payload: dict) -> dict:
-        try:
-            return home.ingest_cdr(conn, payload)
-        except ValueError as exc:
-            raise HTTPException(status_code=400, detail=str(exc)) from exc
-
-    # -- who is told what --------------------------------------------------
-    @app.get("/v1/households/{household_id}/notify-policy")
-    async def get_notify_policy(household_id: str) -> dict:
-        return {"policy": home.policy_for(conn, household_id), "decisions": list(home.DECISION_EVENTS)}
-
-    @app.patch("/v1/households/{household_id}/notify-policy")
-    async def patch_notify_policy(household_id: str, payload: PolicyIn) -> dict:
-        return {"policy": home.set_policy(conn, household_id, **payload.model_dump(exclude_none=True))}
-
-    # -- the appointment lands where she looks ------------------------------
-    @app.post("/v1/requests/{request_id}/calendar", status_code=201)
-    async def add_request_calendar(request_id: str, payload: CalendarIn) -> dict:
-        request = repo.get_request(conn, request_id)
-        if request is None:
-            raise HTTPException(status_code=404, detail="unknown request")
-        summary = payload.summary or f"{request.service_type} - {request.worker_type or 'worker'}"
-        event = home.add_event(
-            conn, request.household_id, summary, payload.starts_at, payload.ends_at,
-            location=payload.location or f"{request.flat} {request.society} {request.area}".strip(),
-            description=payload.description or f"arranged by sayhitobai for {request.needed_date} {request.time_window}",
-            request_id=request.id,
-        )
-        return {"event": event, "ics": home.ics_for([event])}
-
-    @app.get("/v1/households/{household_id}/calendar.ics")
-    async def household_calendar(household_id: str) -> Response:
-        events = repo.list_calendar_events(conn, household_id)
-        return Response(content=home.ics_for(events), media_type="text/calendar")
-
-    # -- a disagreement, recorded ------------------------------------------
-    @app.post("/v1/households/{household_id}/disputes", status_code=201)
-    async def open_dispute(household_id: str, payload: DisputeIn) -> dict:
-        try:
-            dispute = home.open_dispute(
-                conn, household_id, payload.kind, payload.raised_by,
-                detail=payload.detail, agreed_amount=payload.agreed_amount,
-                claimed_amount=payload.claimed_amount, request_id=payload.request_id,
-                shift_id=payload.shift_id,
-            )
-        except ValueError as exc:
-            raise HTTPException(status_code=400, detail=str(exc)) from exc
-        return {"dispute": dispute}
-
-    @app.get("/v1/households/{household_id}/disputes")
-    async def list_disputes(household_id: str, status: str | None = None) -> dict:
-        return {"disputes": repo.list_disputes(conn, household_id, status=status)}
-
-    @app.post("/v1/disputes/{dispute_id}/resolve")
-    async def resolve_dispute(dispute_id: str, payload: ResolveIn) -> dict:
-        dispute = home.resolve_dispute(conn, dispute_id, payload.resolution)
-        if dispute is None:
-            raise HTTPException(status_code=404, detail="unknown dispute")
-        return {"dispute": dispute}
 
     return app
 

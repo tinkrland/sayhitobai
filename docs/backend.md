@@ -244,51 +244,6 @@ replacement read exactly the same lines.
 `GET|POST /v1/providers`, `POST /v1/admin/followups/tick`, `GET /v1/outbox`,
 `GET /v1/languages`, `GET /health`.
 
-The household surface (the number it keeps, who is told what, the calendar, a
-disagreement):
-
-```
-POST   /v1/households/{id}/number        turnkey number in the household's name
-GET    /v1/households/{id}/number        the number and the last calls on it
-POST   /v1/numbers/{id}/forward          where a callback lands
-POST   /v1/numbers/{id}/transfer         the household leaves and keeps the number
-POST   /v1/webhooks/heyphony/cdr         call detail records, including missed callbacks
-GET    /v1/households/{id}/notify-policy who gets the card, who gets decisions
-PATCH  /v1/households/{id}/notify-policy
-POST   /v1/requests/{id}/calendar        the appointment, as an ics
-GET    /v1/households/{id}/calendar.ics
-POST   /v1/households/{id}/disputes      rate, scope, damage, no-show
-GET    /v1/households/{id}/disputes
-POST   /v1/disputes/{id}/resolve
-```
-
-Two rules these encode: the card goes to the person in the house and the person
-who configured it hears only about decisions (no coverage, a changed rate, a
-replacement to approve, a missed routine); and a missed forwarded callback is
-recorded from the cdr rather than read as silence, because we never hear its
-content.
-
-Households and the morning:
-
-`POST /v1/households` (household, parent and child contacts, saved workers and
-substitutes in one call), `GET /v1/households/{id}`, `POST /v1/shifts` (creates the
-shift and verifies the worker immediately), `GET /v1/shifts/{id}` (with events and
-messages), `POST /v1/shifts/{id}/pulse`, `POST /v1/shifts/{id}/delay`,
-`POST /v1/admin/tick` (the docket, any leave, then the morning, in one call).
-
-The rhythm and the network:
-
-`POST|GET /v1/households/{id}/dockets` (the recurring rhythm, with heavy days),
-`POST|GET /v1/households/{id}/coverage-rules` (the dependency matrix),
-`POST /v1/households/{id}/leaves` (records a leave and applies it immediately:
-cover, shift the dependents, tell the right people), `GET /v1/households/{id}/week`
-(the coming week with leave and gaps marked), `GET /v1/households/{id}/today`,
-`GET /v1/households/{id}/ledger` (coverages and favours owed),
-`GET /v1/households/{id}/care` (the aya shifts with their anchors and terms).
-
-A care docket is refused with `422` and a list of `problems` until its clock,
-anchors and rest terms are settled.
-
 ## Verified
 
 * `tests/test_care.py`: six scenarios: an aya shift that cannot be created until

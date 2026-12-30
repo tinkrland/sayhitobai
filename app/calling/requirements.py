@@ -7,9 +7,9 @@ Researched from how agencies and placement centres in metros work, not invented:
 * pricing is quoted per task slot and moves with area, BHK, number of family
   members, hours and whether it is daily or monthly (Bangalore part time
   2,500 to 5,000 a month for one slot; live in 15,000 to 25,000);
-* a centre promises a replacement inside a window, so the window is the thing worth
-  asking. what the agency charges, and what the bai's arrangement with it is, is not
-  ours to model: we are the consumer side, and the question we answer is who is coming;
+* there is no contract in this market. a centre will name a badli when the regular cannot
+  come, and that name is the only thing worth having: ask who will come, never what the
+  policy is. what the agency charges her is not ours to model;
 * gated societies ask for ID and police verification before a gate pass, so
   "police verified" is a real field and not a nice to have;
 * cooking is priced and staffed differently by veg or non veg and by how many
@@ -87,7 +87,6 @@ CENTRE_SCHEMA: dict = {
             "enum": ["per_visit", "per_hour", "monthly", "unknown"],
             "description": "what that amount buys",
         },
-        "replacement_days": {"type": "number", "description": "days they will replace the worker within, 0 if none"},
         "police_verified": {"type": "boolean", "description": "is the worker police verified or ID checked"},
         "worker_languages": {"type": "string", "description": "languages the worker speaks"},
         "scope_agreed": {"type": "string", "description": "the tasks they agreed to, in their words"},
@@ -162,3 +161,15 @@ def household_gaps(request_fields: dict) -> list[str]:
         if value in UNKNOWN_VALUES or value == 0:
             gaps.append(question.key)
     return gaps
+
+WORKER_SCHEMA = {
+    "coming": {
+        "type": "boolean",
+        "description": "is she actually coming on the day and in the window asked",
+    },
+    "arrival_time": {"type": "string", "description": "the clock time she says she will arrive, HH:MM"},
+    "rate_amount": {"type": "number", "description": "what she is being paid for this visit, if it comes up"},
+    "alternative_time": {"type": "string", "description": "the nearest time she offered instead, if any"},
+    "decline_reason": {"type": "string", "description": "why she cannot come, in her words"},
+    "notes": {"type": "string", "description": "one short line worth passing to the household"},
+}

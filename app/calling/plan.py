@@ -4,7 +4,7 @@ The plan is where the research earns its keep. A centre is not asked "can you
 come tomorrow". It is asked the things a centre actually needs in order to say
 yes: which society and flat, what size home, how many people, which tasks, how
 often, for how many hours, from when, and what it will cost
-and the replacement window. Fields the family already answered are stated, not
+and who comes if she cannot. Fields the family already answered are stated, not
 asked again.
 """
 
@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from ..languages import CallLanguage
 from ..models import HelpRequest, Provider
-from .requirements import CENTRE_SCHEMA, HOUSEHOLD_FIELDS, household_gaps
+from .requirements import CENTRE_SCHEMA, HOUSEHOLD_FIELDS, WORKER_SCHEMA, household_gaps
 from .task import task
 
 SERVICE_WORDS = {
@@ -57,6 +57,8 @@ def _request_fields(request: HelpRequest) -> dict:
 
 def build_task(request: HelpRequest, provider: Provider, language: CallLanguage) -> dict:
     """One call, described as a goal plus the fields it must bring back."""
+    if provider.kind == "worker":
+        return build_worker_task(request, provider, language)
     fields = _request_fields(request)
     service = SERVICE_WORDS.get(request.service_type.value, "household work")
     frequency = FREQUENCY_WORDS.get(fields["frequency"], "as discussed")
@@ -100,7 +102,7 @@ def build_task(request: HelpRequest, provider: Provider, language: CallLanguage)
 
     success = (
         "A yes or no about this date and area, and if yes: the arrival time, the worker's name and "
-        "phone, the rate and what it covers, and the replacement window."
+        "phone, the rate and what it covers, and who they will send if she cannot come."
     )
 
     return task(
@@ -141,7 +143,7 @@ def opening_line(request: HelpRequest, provider: Provider, language: CallLanguag
 def question_order(request: HelpRequest) -> list[str]:
     """The asks, in the order a centre expects them."""
     order = ["can_serve", "arrival_time", "start_date", "worker_name", "worker_phone",
-             "rate_amount", "rate_basis", "replacement_days",
+             "rate_amount", "rate_basis",
              "police_verified", "scope_agreed"]
     labels = {question.key: question.label for question in HOUSEHOLD_FIELDS}
     return [labels.get(key, key) for key in order]
@@ -167,14 +169,14 @@ RULES
 - The person may be hard of hearing or in a noisy shop: plain words, slow, repeat numbers if asked.
 - Never share the household's phone number, flat number or name. Never agree to pay anything, \
 never promise money on the household's behalf, never confirm a booking on its behalf.
-- Ask about the rate and the replacement window. These are the two things centres leave out \
-and households find out too late. Never ask what the agency charges the worker: that is her \
-business, not the household's.
+- Ask about the rate, and who they will send if that person cannot come. Never ask for a \
+replacement policy, a guarantee or a window: this market has no contracts, only people. Never \
+ask what the agency charges the worker: that is her business, not the household's.
 - If the household needs a police verified worker, ask about it in so many words and wait for the \
 answer. Only set police_verified to false if they actually said they cannot verify; if it never \
 came up, leave the field out instead of guessing no.
 - Keep notes to one short line in the household's language. Do not summarise the whole call.
-- Never default a number to 0 or a yes/no to false. "No replacement window" is 0, "we cannot verify" is \
+- Never default a number to 0 or a yes/no to false. "Zero rupees" is 0, "we cannot verify" is \
 false, and silence is neither: leave the field out.
 - First capture everything they just told you, then ask the next missing thing. A centre often
   answers three questions in one sentence; all three belong in the same reply.
@@ -192,5 +194,42 @@ FIELDS YOU MAY CAPTURE
 can_serve (true/false), start_date (YYYY-MM-DD), arrival_time ("HH:MM"), duration_hours (number),
 frequency_confirmed (daily|alternate_days|weekly|one_time|monthly), worker_name (text),
 worker_phone (text), rate_amount (number), rate_basis (per_visit|per_hour|monthly),
-replacement_days (number), police_verified (true/false),
+police_verified (true/false),
 worker_languages (text), scope_agreed (text), alternative_time (text), decline_reason (text), notes (text)"""
+
+
+def build_worker_task(request: HelpRequest, provider: Provider, language: CallLanguage) -> dict:
+    """The call to the household's own bai, or to the badli who covers for her.
+
+    This is not a booking call and must not sound like one. She already knows the
+    house, the work and the rate, so the call has one job: is she coming, and at
+    what time. Asking her name, her verification or a replacement policy would be
+    the mistake an agency-style script makes.
+    """
+    fields = _request_fields(request)
+    service = SERVICE_WORDS.get(request.service_type.value, "household work")
+    where = " ".join(
+        part for part in (fields["society"], fields["flat"]) if part
+    ) or "the household's address"
+    when = fields["start_date"] or "the day asked"
+    window = fields["time_window"] or "the morning"
+    goal = (
+        f"Confirm with {provider.name}, who already works for this household, that she is "
+        f"coming for {service} on {when} in the {window} window at {where}, and what time "
+        f"she will arrive. Do not re-interview her and do not ask who she is."
+    )
+    success = (
+        "A clear yes with an arrival time, or a clear no with a reason. A hedge "
+        "(\"dekhti hoon\", \"karta hoon\", \"subah batati hoon\") is not a yes and must not "
+        "be booked: ask once for a clock time, and if she still will not give one, leave "
+        "coming unset."
+    )
+    notes = [
+        "She is the household's own worker, not an agency. Greet her by name and keep it short.",
+        f"The household asked for {service} on {when}, {window}.",
+    ]
+    if fields["verification_required"]:
+        notes.append("The gate needs her name and number on the card; she is already known to the guard.")
+    if request.notes:
+        notes.append(f"Household notes: {request.notes}")
+    return task(goal, WORKER_SCHEMA, success, notes="\n".join(notes), language=language)

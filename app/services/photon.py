@@ -36,7 +36,7 @@ Phone: {worker_phone}
 Date: {service_date}
 Pahunchne ka time: {arrival_time}
 Kitna kaam: {duration} · {frequency}
-Kaam: {scope}{rate_line}{replacement_line}{verified_line}
+Kaam: {scope}{rate_line}{verified_line}
 
 Kuch badle to isi message ka jawab de dijiye."""
 
@@ -70,9 +70,6 @@ def render_confirmation(booking: Booking, request: HelpRequest) -> Rendered:
     if booking.rate_rupees:
         basis = getattr(booking, "rate_basis", "") or ""
         rate_line = f"\nRate: ₹{booking.rate_rupees:g}{(' ' + basis.replace('_', ' ')) if basis and basis != 'unknown' else ''}"
-    replacement_line = ""
-    if getattr(booking, "replacement_days", None):
-        replacement_line = f"\nReplacement: {booking.replacement_days:g} din ke andar"
     verified_line = ""
     if getattr(booking, "police_verified", None):
         verified_line = "\nPolice verified: haan"
@@ -87,7 +84,6 @@ def render_confirmation(booking: Booking, request: HelpRequest) -> Rendered:
         frequency=(getattr(request, "frequency", "") or "").replace("_", " "),
         scope=booking.scope or "as discussed",
         rate_line=rate_line,
-        replacement_line=replacement_line,
         verified_line=verified_line,
     )
     return Rendered(body=body, language="hi-IN")

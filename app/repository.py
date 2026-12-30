@@ -289,9 +289,9 @@ def upsert_booking(conn: sqlite3.Connection, booking: Booking) -> Booking:
     conn.execute(
         """INSERT INTO bookings (request_id, provider_id, worker_name, worker_phone,
                service_date, arrival_time, duration_hours, scope, frequency, rate_rupees,
-               rate_basis, replacement_days, police_verified,
+               rate_basis, police_verified,
                reference_name, confirmed_at)
-           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)
            ON CONFLICT(request_id) DO UPDATE SET
                provider_id=excluded.provider_id,
                worker_name=excluded.worker_name,
@@ -303,7 +303,6 @@ def upsert_booking(conn: sqlite3.Connection, booking: Booking) -> Booking:
                frequency=excluded.frequency,
                rate_rupees=excluded.rate_rupees,
                rate_basis=excluded.rate_basis,
-               replacement_days=excluded.replacement_days,
                police_verified=excluded.police_verified,
                reference_name=excluded.reference_name,
                confirmed_at=excluded.confirmed_at""",
@@ -319,7 +318,6 @@ def upsert_booking(conn: sqlite3.Connection, booking: Booking) -> Booking:
             booking.frequency,
             booking.rate_rupees,
             booking.rate_basis,
-            booking.replacement_days,
             None if booking.police_verified is None else int(booking.police_verified),
             booking.reference_name,
             booking.confirmed_at,
@@ -1005,227 +1003,3 @@ def list_leaves(
 def mark_leave_handled(conn: sqlite3.Connection, leave_id: str) -> None:
     conn.execute("UPDATE leaves SET handled_at = ? WHERE id = ?", (utcnow(), leave_id))
 
-
-# --------------------------------------------------------------------------
-# numbers, notify policy, calendar, disputes
-# --------------------------------------------------------------------------
-
-
-def insert_number(conn: sqlite3.Connection, values: dict) -> dict:
-    now = utcnow()
-    row = {
-        "id": values.get("id") or new_id("num"),
-        "household_id": values["household_id"],
-        "e164": values["e164"],
-        "provider": values.get("provider", "heyphony"),
-        "provider_ref": values.get("provider_ref", ""),
-        "forward_to": values.get("forward_to", ""),
-        "forward_mode": values.get("forward_mode", "always"),
-        "status": values.get("status", "active"),
-        "owned_by": values.get("owned_by", "household"),
-        "transferable": 1 if values.get("transferable", True) else 0,
-        "created_at": now,
-        "updated_at": now,
-    }
-    conn.execute(
-        """INSERT INTO numbers (id, household_id, e164, provider, provider_ref,
-               forward_to, forward_mode, status, owned_by, transferable,
-               created_at, updated_at)
-           VALUES (:id, :household_id, :e164, :provider, :provider_ref,
-               :forward_to, :forward_mode, :status, :owned_by, :transferable,
-               :created_at, :updated_at)""",
-        row,
-    )
-    conn.commit()
-    return get_number(conn, row["id"])
-
-
-def get_number(conn: sqlite3.Connection, number_id: str) -> dict | None:
-    cur = conn.execute("SELECT * FROM numbers WHERE id = ?", (number_id,))
-    row = cur.fetchone()
-    return dict(row) if row else None
-
-
-def get_household_number(conn: sqlite3.Connection, household_id: str) -> dict | None:
-    cur = conn.execute(
-        "SELECT * FROM numbers WHERE household_id = ? ORDER BY created_at DESC LIMIT 1",
-        (household_id,),
-    )
-    row = cur.fetchone()
-    return dict(row) if row else None
-
-
-def update_number(conn: sqlite3.Connection, number_id: str, **fields) -> dict | None:
-    if not fields:
-        return get_number(conn, number_id)
-    fields["updated_at"] = utcnow()
-    assignments = ", ".join(f"{key} = :{key}" for key in fields)
-    params = dict(fields)
-    params["id"] = number_id
-    conn.execute(f"UPDATE numbers SET {assignments} WHERE id = :id", params)
-    conn.commit()
-    return get_number(conn, number_id)
-
-
-def insert_call_event(conn: sqlite3.Connection, values: dict) -> dict:
-    row = {
-        "id": values.get("id") or new_id("cdr"),
-        "number_id": values["number_id"],
-        "household_id": values["household_id"],
-        "direction": values["direction"],
-        "from_e164": values.get("from_e164", ""),
-        "to_e164": values.get("to_e164", ""),
-        "started_at": values.get("started_at") or utcnow(),
-        "duration_s": int(values.get("duration_s") or 0),
-        "forwarded": 1 if values.get("forwarded") else 0,
-        "provider_call_id": values.get("provider_call_id", ""),
-        "raw": dumps(values.get("raw", {})),
-    }
-    conn.execute(
-        """INSERT INTO call_events (id, number_id, household_id, direction,
-               from_e164, to_e164, started_at, duration_s, forwarded,
-               provider_call_id, raw)
-           VALUES (:id, :number_id, :household_id, :direction, :from_e164,
-               :to_e164, :started_at, :duration_s, :forwarded,
-               :provider_call_id, :raw)""",
-        row,
-    )
-    conn.commit()
-    return {**row, "forwarded": bool(row["forwarded"])}
-
-
-def list_call_events(conn: sqlite3.Connection, household_id: str, limit: int = 50) -> list[dict]:
-    cur = conn.execute(
-        "SELECT * FROM call_events WHERE household_id = ? ORDER BY started_at DESC LIMIT ?",
-        (household_id, limit),
-    )
-    return [{**dict(row), "forwarded": bool(row["forwarded"])} for row in cur.fetchall()]
-
-
-def get_notify_policy(conn: sqlite3.Connection, household_id: str) -> dict | None:
-    cur = conn.execute("SELECT * FROM notify_policies WHERE household_id = ?", (household_id,))
-    row = cur.fetchone()
-    return dict(row) if row else None
-
-
-def upsert_notify_policy(conn: sqlite3.Connection, household_id: str, values: dict) -> dict:
-    current = get_notify_policy(conn, household_id) or {
-        "card_to_role": "parent",
-        "decisions_to_role": "child",
-        "quiet_start": "21:00",
-        "quiet_end": "07:30",
-    }
-    merged = {**current, **{k: v for k, v in values.items() if v is not None}}
-    conn.execute(
-        """INSERT INTO notify_policies (household_id, card_to_role, decisions_to_role,
-               quiet_start, quiet_end, updated_at)
-           VALUES (:household_id, :card_to_role, :decisions_to_role,
-               :quiet_start, :quiet_end, :updated_at)
-           ON CONFLICT(household_id) DO UPDATE SET
-               card_to_role = excluded.card_to_role,
-               decisions_to_role = excluded.decisions_to_role,
-               quiet_start = excluded.quiet_start,
-               quiet_end = excluded.quiet_end,
-               updated_at = excluded.updated_at""",
-        {
-            "household_id": household_id,
-            "card_to_role": merged["card_to_role"],
-            "decisions_to_role": merged["decisions_to_role"],
-            "quiet_start": merged["quiet_start"],
-            "quiet_end": merged["quiet_end"],
-            "updated_at": utcnow(),
-        },
-    )
-    conn.commit()
-    return get_notify_policy(conn, household_id)
-
-
-def insert_calendar_event(conn: sqlite3.Connection, values: dict) -> dict:
-    row = {
-        "id": values.get("id") or new_id("cal"),
-        "household_id": values["household_id"],
-        "request_id": values.get("request_id", ""),
-        "shift_id": values.get("shift_id", ""),
-        "uid": values.get("uid") or f"{new_id('cal')}@sayhitobai.in",
-        "summary": values["summary"],
-        "starts_at": values["starts_at"],
-        "ends_at": values["ends_at"],
-        "location": values.get("location", ""),
-        "description": values.get("description", ""),
-        "created_at": utcnow(),
-    }
-    conn.execute(
-        """INSERT INTO calendar_events (id, household_id, request_id, shift_id, uid,
-               summary, starts_at, ends_at, location, description, created_at)
-           VALUES (:id, :household_id, :request_id, :shift_id, :uid, :summary,
-               :starts_at, :ends_at, :location, :description, :created_at)""",
-        row,
-    )
-    conn.commit()
-    return row
-
-
-def list_calendar_events(conn: sqlite3.Connection, household_id: str, limit: int = 100) -> list[dict]:
-    cur = conn.execute(
-        "SELECT * FROM calendar_events WHERE household_id = ? ORDER BY starts_at ASC LIMIT ?",
-        (household_id, limit),
-    )
-    return [dict(row) for row in cur.fetchall()]
-
-
-def insert_dispute(conn: sqlite3.Connection, values: dict) -> dict:
-    row = {
-        "id": values.get("id") or new_id("dsp"),
-        "household_id": values["household_id"],
-        "request_id": values.get("request_id", ""),
-        "shift_id": values.get("shift_id", ""),
-        "kind": values["kind"],
-        "raised_by": values["raised_by"],
-        "detail": values.get("detail", ""),
-        "agreed_amount": values.get("agreed_amount"),
-        "claimed_amount": values.get("claimed_amount"),
-        "status": "open",
-        "resolution": "",
-        "created_at": utcnow(),
-        "resolved_at": "",
-    }
-    conn.execute(
-        """INSERT INTO disputes (id, household_id, request_id, shift_id, kind,
-               raised_by, detail, agreed_amount, claimed_amount, status,
-               resolution, created_at, resolved_at)
-           VALUES (:id, :household_id, :request_id, :shift_id, :kind, :raised_by,
-               :detail, :agreed_amount, :claimed_amount, :status, :resolution,
-               :created_at, :resolved_at)""",
-        row,
-    )
-    conn.commit()
-    return get_dispute(conn, row["id"])
-
-
-def get_dispute(conn: sqlite3.Connection, dispute_id: str) -> dict | None:
-    cur = conn.execute("SELECT * FROM disputes WHERE id = ?", (dispute_id,))
-    row = cur.fetchone()
-    return dict(row) if row else None
-
-
-def list_disputes(conn: sqlite3.Connection, household_id: str, status: str | None = None) -> list[dict]:
-    if status:
-        cur = conn.execute(
-            "SELECT * FROM disputes WHERE household_id = ? AND status = ? ORDER BY created_at DESC",
-            (household_id, status),
-        )
-    else:
-        cur = conn.execute(
-            "SELECT * FROM disputes WHERE household_id = ? ORDER BY created_at DESC",
-            (household_id,),
-        )
-    return [dict(row) for row in cur.fetchall()]
-
-
-def resolve_dispute(conn: sqlite3.Connection, dispute_id: str, resolution: str, status: str = "resolved") -> dict | None:
-    conn.execute(
-        "UPDATE disputes SET status = ?, resolution = ?, resolved_at = ? WHERE id = ?",
-        (status, resolution, utcnow(), dispute_id),
-    )
-    conn.commit()
-    return get_dispute(conn, dispute_id)

@@ -120,9 +120,34 @@ async def intake(
 # --------------------------------------------------------------------------
 
 
+def _worker_as_provider(worker) -> Provider:
+    """A saved worker, shaped like a provider so the ladder can call her.
+
+    Her id is prefixed so nothing mistakes her for a centre with a bench, and she
+    never gets a confirmed/declined count: the household already knows her.
+    """
+    return Provider(
+        id=f"worker_{worker.id}",
+        name=worker.name,
+        phone=worker.phone,
+        kind="worker",
+        languages=[worker.language] if worker.language else [],
+        priority=worker.priority,
+    )
+
+
 def _rank_providers(
     conn: sqlite3.Connection, request: HelpRequest, exclude: set[str]
 ) -> list[Provider]:
+    # her own bai first, always: she knows the house, the work and the rate, and a
+    # centre that says yes still has to go and find someone.
+    saved: list[Provider] = []
+    if request.household_id:
+        for worker in repo.list_household_workers(conn, request.household_id):
+            candidate = _worker_as_provider(worker)
+            if candidate.id not in exclude:
+                saved.append(candidate)
+
     candidates: list[Provider] = []
     for provider in repo.list_providers(conn, active_only=True):
         if provider.id in exclude:
@@ -137,7 +162,7 @@ def _rank_providers(
         same_area = 0 if (request.area and provider.area.lower() == request.area.lower()) else 1
         return (provider.priority, same_area, -provider.confirmed_count)
 
-    return sorted(candidates, key=score)
+    return saved + sorted(candidates, key=score)
 
 
 async def dispatch_round(
@@ -194,7 +219,20 @@ async def dispatch_round(
                 attempt_no=prior + 1,
             )
 
-    return list(await asyncio.gather(*(one(provider) for provider in candidates)))
+    workers = [p for p in candidates if p.id.startswith("worker_")]
+    centres = [p for p in candidates if not p.id.startswith("worker_")]
+
+    made: list[CallAttempt] = []
+    # The social order, not the marketplace one: ring the person she already knows,
+    # hear her answer, and only then ring the badli who covers for her. Three phones
+    # at once would book whoever picks up first, which is not how a house works.
+    for worker in workers:
+        made.append(await one(worker))
+        if repo.get_request(conn, request_id).status is RequestStatus.confirmed:
+            return made
+    if centres:
+        made.extend(await asyncio.gather(*(one(provider) for provider in centres)))
+    return made
 
 
 async def call_centre(
@@ -363,7 +401,6 @@ async def _confirm(
         frequency=str(values.get("frequency_confirmed") or request.frequency or ""),
         rate_rupees=_as_float(values.get("rate_amount")),
         rate_basis=str(values.get("rate_basis") or ""),
-        replacement_days=_as_float(values.get("replacement_days")),
         police_verified=values.get("police_verified")
         if isinstance(values.get("police_verified"), bool)
         else None,
@@ -373,7 +410,8 @@ async def _confirm(
     repo.upsert_booking(conn, booking)
     repo.set_request_status(conn, request.id, RequestStatus.confirmed)
     repo.update_attempt(conn, attempt.id, status=AttemptStatus.confirmed.value)
-    repo.note_provider_outcome(conn, provider.id, True)
+    if not provider.id.startswith("worker_"):
+        repo.note_provider_outcome(conn, provider.id, True)
 
     for other in repo.list_attempts(conn, request.id):
         if other.id == attempt.id or other.status.value not in OPEN_ATTEMPT_STATUSES:
