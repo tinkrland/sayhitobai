@@ -200,7 +200,7 @@ vCard of the worker, so the parent can read the name at the intercom or save the
 number without typing it. The card is only sent when the message is actually
 delivered, never while it is held for the wake window.
 
-## v1 and v2: two shapes of work, two sets of rules
+## bai and aya: two shapes of work, two sets of rules
 
 bai chores bend, aya shifts do not. The difference is in the data, not in a
 setting somewhere.
@@ -214,17 +214,17 @@ setting somewhere.
 | arrival | checked 15 minutes in | checked 10 minutes in, then every routine is checked |
 | terms | scope includes and excludes | plus lunch at the house, the post-lunch rest, or continuous awake watch |
 
-**v1 dependency ordering** (`docket.after_service`): cooking is written after
+**bai dependency ordering** (`docket.after_service`): cooking is written after
 bartan, and when bartan runs late the planner moves cooking instead of letting
 two people collide in one kitchen. The move is recorded as an event with
 `moved_from`, so nobody has to guess why the time changed.
 
-**v2 anchors** (`anchors`) are the medical routines, each with a clock. `tick`
+**aya anchors** (`anchors`) are the medical routines, each with a clock. `tick`
 checks them during the shift: the aya is asked whether the 10:00 medicine and
 nebulizer happened, and a "no" reaches the adult child immediately, once per
 routine. This is the part that a chore app cannot do at all.
 
-**v2 terms** cannot be assumed. `problems_for` refuses a care docket that has no
+**aya terms** cannot be assumed. `problems_for` refuses a care docket that has no
 end clock, no anchors, a length outside 6 to 12 hours, an anchor outside the
 shift, or no answer on lunch and rest. Where the household says nothing, the
 region answers: Bengal, Odisha and Assam default to lunch at the house plus one
@@ -282,7 +282,7 @@ The rhythm and the network:
 cover, shift the dependents, tell the right people), `GET /v1/households/{id}/week`
 (the coming week with leave and gaps marked), `GET /v1/households/{id}/today`,
 `GET /v1/households/{id}/ledger` (coverages and favours owed),
-`GET /v1/households/{id}/care` (the v2 shifts with their anchors and terms).
+`GET /v1/households/{id}/care` (the aya shifts with their anchors and terms).
 
 A care docket is refused with `422` and a list of `problems` until its clock,
 anchors and rest terms are settled.
