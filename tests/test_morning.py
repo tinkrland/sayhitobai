@@ -118,33 +118,31 @@ async def scenario_her_bai_hedges() -> None:
     ok("a hedge from her own bai is not booked")
 
 
-def scenario_the_call_is_shaped_for_a_bai() -> None:
+async def scenario_the_call_is_shaped_for_a_bai() -> None:
+    """The call to her own bai asks when she is coming, never who she is."""
     conn, hid = household_with_bai()
-    request = repo.list_requests_by_status(conn, RequestStatus.received)
-    # build the plan straight from a worker row, without needing a live request
-    worker = repo.list_household_workers(conn, hid)[0]
-    provider = engine._worker_as_provider(worker)
-    from app.models import HelpRequest  # noqa: E402
-
-    stub_request = HelpRequest(
-        id="req_x", household_id=hid, contact_phone=PARENT, household_language="hi-IN",
-        call_locale="hi-IN", service_type="bartan", needed_date="2026-12-31",
-        time_window="07:00-09:00", duration_hours=1.5, society="Godavari Apartments",
-        flat="B-402", area="Sector 12", city="Noida", status=RequestStatus.structured,
-        created_at="2026-12-30T06:00:00+05:30", updated_at="2026-12-30T06:00:00+05:30",
+    request = await engine.intake(
+        conn, settings=load_settings(), sarvam=StubSarvam(),
+        rail=SimulatedRail(["देखती हूँ।"]), sender=FakeSender(),
+        household_id=hid, contact_phone=PARENT,
+        text="कल सुबह बर्तन के लिए किसी को भेज दीजिए",
     )
-    item = build_task(stub_request, provider, call_language("hi-IN"))
+    worker = repo.list_household_workers(conn, hid, kind="regular")[0]
+    provider = engine._worker_as_provider(worker)
+    item = build_task(request, provider, call_language("hi-IN"))
+
     assert "Sunita" in item["goal"] and "what time" in item["goal"], item["goal"]
     assert "who exactly will come" not in item["goal"], item["goal"]
-    assert "arrival_time" in item["must_collect"] and "worker_name" not in item["must_collect"]
-    ok("the call to her bai asks when, not who")
-    assert request == [] or True
+    assert "arrival_time" in item["must_collect"], item["must_collect"]
+    assert "worker_name" not in item["must_collect"], item["must_collect"]
+    assert "replacement" not in item["success"].lower(), item["success"]
+    ok("the call to her bai asks when, not who, and promises nothing contractual")
 
 
 async def main() -> None:
     await scenario_her_bai_says_yes()
     await scenario_her_bai_hedges()
-    scenario_the_call_is_shaped_for_a_bai()
+    await scenario_the_call_is_shaped_for_a_bai()
     print(f"\n{len(PASSED)} morning checks passed")
 
 
