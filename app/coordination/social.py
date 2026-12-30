@@ -385,3 +385,39 @@ def classify(text: str, *, from_centre: bool = False, context: str = "booking") 
                           next_action="provisional_lease")
 
     return SocialRead(state=UNKNOWN, next_action="probe_once_for_anchor", ask=ANCHOR_PROBE)
+
+# ---------------------------------------------------------------- the five families
+# climate/02-linguistic-grounding.md groups the intents into five families. The
+# code carries the same grouping, so a dataset row, a state and a family are the
+# same vocabulary rather than three near-misses.
+COMMITMENT_SPECTRUM = "commitment_spectrum"
+CENTRE_DEFLECTION = "centre_deflection"
+ARRIVAL_DRIFT = "time_compression"
+SUBSTITUTION_LEAVE = "substitution_leave"
+SCOPE_BOUNDARY = "scope_pushback"
+
+FAMILIES = {
+    COMMITMENT_SPECTRUM: (FIRM, SOFT_HEDGE, DEFERRED, CONDITIONAL, DECLINE, SILENCE, UNKNOWN),
+    CENTRE_DEFLECTION: (PROXY, CALLBACK_STALL, ROSTER_UNCERTAIN),
+    ARRIVAL_DRIFT: (TIME_COMPRESSION, LANDMARK),
+    SUBSTITUTION_LEAVE: (BADLI, CHUTTI, GAON),
+    SCOPE_BOUNDARY: (SCOPE,),
+}
+
+# the taxonomy's own name for each state, so a label from an invented dataset maps
+INTENT_CLASS = {
+    FIRM: "hard_commit", SOFT_HEDGE: "polite_hedge", DEFERRED: "deferred_answer",
+    CONDITIONAL: "conditional_escape", PROXY: "proxy_promise",
+    CALLBACK_STALL: "callback_stall", ROSTER_UNCERTAIN: "roster_uncertainty",
+    TIME_COMPRESSION: "time_compression", LANDMARK: "real_landmark",
+    BADLI: "unverified_badli", CHUTTI: "allowed_chutti", GAON: "gaon_leave",
+    SCOPE: "scope_pushback", DECLINE: "declined", SILENCE: "silence", UNKNOWN: "unknown",
+}
+
+
+def family_of(state: str) -> str:
+    """Which of the five families a state belongs to."""
+    for family, states in FAMILIES.items():
+        if state in states:
+            return family
+    return ""

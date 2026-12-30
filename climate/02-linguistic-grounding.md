@@ -66,3 +66,11 @@ ways reading could not catch:
 
 run `python3 scripts/measure_social.py` after touching a marker list. a state below
 its floor fails the build.
+
+## in code
+
+the five families are not only prose. `app/coordination/social.py` carries
+`FAMILIES` (family to member states) and `INTENT_CLASS` (state to the taxonomy's own
+name), so a row invented by adaption, a state in the state machine and a heading in
+this document are the same vocabulary. `tests/test_taxonomy.py` fails if a state
+belongs to no family, to two families, or if a family goes empty.
