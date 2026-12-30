@@ -241,7 +241,8 @@ async def verify_worker(
     )
     if verified:
         shift = repo.update_shift(
-            conn, shift.id, status=ShiftStatus.confirmed.value, verify_retry_at=None
+            conn, shift.id, status=ShiftStatus.confirmed.value, verify_retry_at=None,
+            verified_directly=True,
         )
         await _tell_parent(conn, shift, household, "card", sender, now)
         repo.add_shift_event(conn, shift.id, "worker_verified", {"result": result})
@@ -292,6 +293,7 @@ async def pulse(
                 conn, shift.id, status=ShiftStatus.confirmed.value,
                 eta_at=eta or _eta_iso(committed.anchor, shift, household),
                 pulse_at=None, pulse_retry_at=None, escalate_at=None,
+                verified_directly=True,
             )
             await _tell_parent(conn, shift, household, "card", sender, now)
             repo.add_shift_event(conn, shift.id, "pulse_confirmed", {"eta": shift.eta_at})
@@ -467,6 +469,8 @@ async def _adopt_substitute(
             worker_kind="substitute",
             verify_retry_at=None,
             pulse_at=None, pulse_retry_at=None, escalate_at=None,
+            generation=shift.generation + 1,
+            verified_directly=True,
         )
         repo.add_shift_event(conn, shift.id, "substitute_verified", {"name": name, "phone": phone})
         await _tell_parent(conn, shift, household, "person_changed", sender, now)
@@ -507,6 +511,25 @@ async def apply_delay(
 
 
 async def _tell_parent(conn, shift, household, kind, sender, now) -> None:
+    """Total silence while chasing: the parent hears one settled thing, once.
+
+    No card for a person nobody spoke to, and no second card for the same
+    generation of the arrangement. When the person changes, the generation moves
+    and the new one has to be verified before she is written to again.
+    """
+    if kind == "card":
+        # The chasing states are the ones she must never see: a tentative shift, an
+        # at-risk one, or one being replaced. A card only leaves once the shift is
+        # settled, and only once per generation of the arrangement.
+        chasing = shift.status in {
+            ShiftStatus.tentative, ShiftStatus.at_risk, ShiftStatus.replacing,
+        }
+        if chasing:
+            repo.add_shift_event(conn, shift.id, "parent_card_held", {"reason": "still chasing"})
+            return
+        if shift.parent_notified_gen is not None and shift.parent_notified_gen >= shift.generation:
+            repo.add_shift_event(conn, shift.id, "parent_card_held", {"reason": "already told this generation"})
+            return
     await _deliver(conn, shift, household, ContactRole.parent, kind, sender, now)
 
 
@@ -557,7 +580,8 @@ async def _deliver(conn, shift, household, role, kind, sender, now, detail=None)
             repo.add_shift_event(conn, shift.id, "contact_card_failed", {"error": str(exc)[:200]})
 
     field = "parent_notified_at" if role is ContactRole.parent else "child_notified_at"
-    repo.update_shift(conn, shift.id, **{field: _iso(now)})
+    extra = {"parent_notified_gen": shift.generation} if role is ContactRole.parent else {}
+    repo.update_shift(conn, shift.id, **{field: _iso(now)}, **extra)
 
 
 # --------------------------------------------------------------------------

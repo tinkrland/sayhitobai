@@ -139,10 +139,46 @@ async def scenario_the_call_is_shaped_for_a_bai() -> None:
     ok("the call to her bai asks when, not who, and promises nothing contractual")
 
 
+def scenario_the_630_call_is_not_a_yes_no_question() -> None:
+    """Nobody rings back to say they are not coming, so a yes is worthless."""
+    from app.coordination import tasks as short_tasks
+    from app.coordination.shifts import plan_times
+    from app.models import Shift
+
+    conn, hid = household_with_bai()
+    household = repo.get_household(conn, hid)
+    times = plan_times("2026-12-31", "09:00", "Asia/Kolkata")
+    shift = Shift(
+        id="shift_x", household_id=hid, service_date="2026-12-31",
+        arrival_at="2026-12-31T03:30:00+00:00", arrival_clock="09:00", pulse_at=times["pulse_at"],
+        worker_name="Sunita", worker_phone=BARTAN, service="bartan",
+    )
+    language = call_language("hi-IN")
+    item = short_tasks.pulse_task(shift, household, language)
+    goal, success = item["goal"], item["success"]
+
+    assert "round" in goal or "route" in goal, goal
+    assert "6:30" in goal, goal
+    assert "never ask" in goal.lower() and "aap aa rahi hain" in goal, goal
+    for hedge in ("dekhti hoon", "subah batati hoon", "bas paanch minute"):
+        assert hedge in success.lower() or hedge in item["notes"].lower(), (hedge, success)
+    assert "clock time" in success, success
+
+    schema = short_tasks.PULSE_SCHEMA
+    assert schema["required"] == [], "a bare haan must not be able to satisfy the call"
+    assert "route_today" in schema["properties"] and "flats_before" in schema["properties"]
+    assert schema["properties"]["commitment"]["enum"] == ["firm", "hedge", "none"]
+
+    script = short_tasks.SHORT_SCRIPTS["pulse"]["hi"]
+    assert "राउट" in script and "ना?" not in script, script
+    ok("the 6:30 call works her round, and a polite haan cannot confirm anything")
+
+
 async def main() -> None:
     await scenario_her_bai_says_yes()
     await scenario_her_bai_hedges()
     await scenario_the_call_is_shaped_for_a_bai()
+    scenario_the_630_call_is_not_a_yes_no_question()
     print(f"\n{len(PASSED)} morning checks passed")
 
 

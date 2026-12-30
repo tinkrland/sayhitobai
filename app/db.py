@@ -335,6 +335,14 @@ def init_db(conn: sqlite3.Connection) -> None:
     for table in ("shifts", "dockets"):
         conn.execute(f"UPDATE {table} SET mode = 'bai' WHERE mode = 'task'")
         conn.execute(f"UPDATE {table} SET mode = 'aya' WHERE mode = 'care'")
+    for column, ddl in (
+        ("generation", "INTEGER NOT NULL DEFAULT 0"),
+        ("verified_directly", "INTEGER NOT NULL DEFAULT 0"),
+        ("parent_notified_gen", "INTEGER NOT NULL DEFAULT -1"),
+    ):
+        columns = {row[1] for row in conn.execute("PRAGMA table_info(shifts)")}
+        if column not in columns:
+            conn.execute(f"ALTER TABLE shifts ADD COLUMN {column} {ddl}")
     conn.commit()
     _add_missing_columns(conn)
 

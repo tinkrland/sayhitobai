@@ -321,6 +321,12 @@ class Shift(BaseModel):
     verify_retry_at: str | None = None
     parent_notified_at: str | None = None
     child_notified_at: str | None = None
+    # A confirmed shift decays: the person can change at any point, so every
+    # generation of the arrangement is its own promise. The parent only ever hears
+    # about a generation whose human confirmed on the phone herself.
+    generation: int = 0
+    verified_directly: bool = False
+    parent_notified_gen: int = -1
     # the docket rhythm this shift came from, and what the scope actually covers
     docket_id: str = ""
     service: str = ""

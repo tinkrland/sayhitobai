@@ -20,7 +20,13 @@ WORKER_VERIFY_SCHEMA = {
         "knows_address": {"type": "boolean", "description": "do they know the society, wing and flat"},
         "knows_time": {"type": "boolean", "description": "do they know the arrival time"},
         "knows_scope": {"type": "boolean", "description": "do they know the work and the hours"},
-        "will_come": {"type": "boolean", "description": "are they coming, in their own words"},
+        "will_come": {
+            "type": "boolean",
+            "description": "only true if she described this house on today's round, not a polite haan",
+        },
+        "route_today": {"type": "string", "description": "the round she described: order of houses today"},
+        "flats_before": {"type": "number", "description": "how many houses before this one today"},
+        "leaving_home": {"type": "string", "description": "clock time she leaves her own house, HH:MM"},
         "substitute_name": {"type": "string", "description": "if someone else is coming, their name"},
         "substitute_phone": {"type": "string", "description": "if someone else is coming, their number"},
         "notes": {"type": "string", "description": "one short line in their language"},
@@ -32,14 +38,31 @@ PULSE_SCHEMA = {
     "type": "object",
     "additionalProperties": False,
     "properties": {
-        "coming_today": {"type": "boolean", "description": "are they coming today at the agreed time"},
-        "eta": {"type": "string", "description": "clock time they will arrive, HH:MM"},
+        "route_today": {
+            "type": "string",
+            "description": "the round she described today: where she starts, which flats, in what order",
+        },
+        "flats_before": {
+            "type": "number",
+            "description": "how many houses she has before this one today",
+        },
+        "leaving_home": {"type": "string", "description": "clock time she is leaving her own house, HH:MM"},
+        "eta": {"type": "string", "description": "clock time she will reach this house, HH:MM"},
+        "coming_today": {
+            "type": "boolean",
+            "description": "only true if her described route actually includes this house today",
+        },
+        "commitment": {
+            "type": "string",
+            "enum": ["firm", "hedge", "none"],
+            "description": "firm only with a clock time for this house; hedge for dekhti hoon / try karungi",
+        },
         "substitute_name": {"type": "string", "description": "name of the person coming instead, if any"},
         "substitute_phone": {"type": "string", "description": "number of the person coming instead"},
-        "reason": {"type": "string", "description": "why not, in their words, if they are not coming"},
+        "reason": {"type": "string", "description": "why not, in their words, if this house is not on her route"},
         "notes": {"type": "string", "description": "one short line"},
     },
-    "required": ["coming_today"],
+    "required": [],
 }
 
 ARRIVAL_SCHEMA = {
@@ -106,30 +129,50 @@ def _address(shift: Shift, household: Household) -> str:
 
 def worker_verify_task(shift: Shift, household: Household, language: CallLanguage) -> dict:
     goal = (
-        f"Confirm in under 30 seconds that {shift.worker_name} is really coming to "
-        f"{_address(shift, household)} today at {shift.arrival_clock}, that they know the "
-        f"society, wing and flat, and that they know the work is {shift.scope or 'as agreed'}."
+        f"Check with {shift.worker_name}, in under 30 seconds, that {_address(shift, household)} "
+        f"is on her round today at {shift.arrival_clock}: which houses she has before this one, "
+        f"what time she leaves home, and whether she knows the wing, flat and the work "
+        f"({shift.scope or 'as agreed'})."
     )
     success = (
-        "A clear yes or no, and whether they know the address and the time. If they are sending "
-        "someone else, the name and number of that person."
+        "Her round today with a clock time for this house, or the name and number of the person "
+        "coming instead. A bare yes is not an answer: it is what everyone says."
     )
     return task(goal, WORKER_VERIFY_SCHEMA, success,
-                notes=f"Reference: {shift.reference_name or 'the agency'}. Keep it short and friendly.",
+                notes=f"Reference: {shift.reference_name or 'the agency'}. Do not ask 'aap aa rahi hain?' "
+                      "as a yes/no question: she will say yes because it is polite. Ask about the round "
+                      "and the time instead, and let the yes fall out of that.",
                 language=language)
 
 
 def pulse_task(shift: Shift, household: Household, language: CallLanguage) -> dict:
+    """The 6:30 call, which is not a yes/no question.
+
+    She is awake and deciding her round for the day in this exact window. A "haan"
+    costs her nothing and commits her to nothing, and in this market nobody rings
+    back to say they are not coming: they simply do not come, and send the badli or
+    nobody. So the call works the round out loud instead: where she is starting, how
+    many houses are before this one, what time she leaves, what time she reaches
+    {address}. A clock time that survives that conversation is the confirmation. A
+    polite yes is not.
+    """
     goal = (
-        f"Ask {shift.worker_name} casually whether they are coming today at "
-        f"{shift.arrival_clock} to {_address(shift, household)}, and get a clock time they will arrive."
+        f"It is 6:30 in the morning and {shift.worker_name} is deciding her round for today. "
+        f"Talk her through it: where she is starting, how many houses she has before "
+        f"{_address(shift, household)}, what time she leaves home, and what time she will reach "
+        f"this house for the {shift.arrival_clock} shift. Never ask 'aap aa rahi hain?' as a "
+        f"yes/no question: she will say haan because it is polite, and then may not come."
     )
     success = (
-        "A yes with a time, a no with a reason, or the name and number of the person coming instead."
+        "A clock time she will reach this house, arrived at by describing her round, or the name "
+        "and number of the person coming in her place. 'Dekhti hoon', 'try karungi', 'subah "
+        "batati hoon' or a haan with no time is a hedge, not a confirmation."
     )
     return task(goal, PULSE_SCHEMA, success,
-                notes="It is early morning. Be brief, warm and human. Do not scold. "
-                      "Never accept 'bas paanch minute' as an answer: ask for a clock time.",
+                notes="It is early morning. Be brief, warm and human, like a neighbour, never like a "
+                      "call centre. Do not scold, do not argue. Never accept 'bas paanch minute' or "
+                      "'nikal rahi hoon' as an answer: ask what time she will reach. If she says "
+                      "someone else is coming, take that person's name and number before the call ends.",
                 language=language)
 
 
@@ -149,9 +192,9 @@ SHORT_SCRIPTS = {
         "en": "Hello {name}, calling from {ref}. You are going to {where} at {clock} today, right?",
     },
     "pulse": {
-        "hi": "{name} दीदी, नमस्ते। बस पूछना था, आज {clock} बजे {where} आ रही हो ना?",
-        "ta": "{name}, வணக்கம். இன்று {clock} மணிக்கு {where} வருகிறீர்களா?",
-        "en": "Hi {name}, just checking: you are coming to {where} at {clock} today, right?",
+        "hi": "{name} दीदी, नमस्ते। बस पूछना था, आज आपका राउट क्या है? {where} कितने बजे पहुँचेंगी?",
+        "ta": "{name}, வணக்கம். இன்று உங்கள் ரவுண்ட் என்ன? {where} எத்தனை மணிக்கு வருவீங்க?",
+        "en": "Hi {name}, morning. What's your round today? What time will you reach {where}?",
     },
     "anchor": {
         "hi": "{name} दीदी, {note} — हो गया? हाँ या नहीं।",

@@ -214,15 +214,16 @@ def build_worker_task(request: HelpRequest, provider: Provider, language: CallLa
     when = fields["start_date"] or "the day asked"
     window = fields["time_window"] or "the morning"
     goal = (
-        f"Confirm with {provider.name}, who already works for this household, that she is "
-        f"coming for {service} on {when} in the {window} window at {where}, and what time "
-        f"she will arrive. Do not re-interview her and do not ask who she is."
+        f"Work out {provider.name}'s round for {when}: whether {where} is on it for {service} in "
+        f"the {window} window, how many houses she has before this one, and what time she will "
+        f"reach. She already works for this household, so do not re-interview her and do not ask "
+        f"who she is. Never ask 'aa jaayengi?' as a yes/no question: in this market everyone says "
+        f"yes to be polite and then may simply not come."
     )
     success = (
-        "A clear yes with an arrival time, or a clear no with a reason. A hedge "
-        "(\"dekhti hoon\", \"karta hoon\", \"subah batati hoon\") is not a yes and must not "
-        "be booked: ask once for a clock time, and if she still will not give one, leave "
-        "coming unset."
+        "A clock time for this house that came out of describing her round, or the name and number "
+        "of the person coming instead. 'Dekhti hoon', 'karta hoon', 'subah batati hoon' or a haan "
+        "with no time is a hedge, not a booking: leave coming unset and keep the round open."
     )
     notes = [
         "She is the household's own worker, not an agency. Greet her by name and keep it short.",

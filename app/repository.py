@@ -635,7 +635,8 @@ SHIFT_COLUMNS = (
     "duration_hours", "scope", "worker_name", "worker_phone", "worker_kind", "reference_name",
     "status", "eta_at", "substitute_name", "substitute_phone", "notes", "pulse_at",
     "pulse_retry_at", "escalate_at", "checkin_at", "verify_retry_at", "parent_notified_at",
-    "child_notified_at", "docket_id", "service", "scope_includes", "scope_excludes",
+    "child_notified_at", "generation", "verified_directly", "parent_notified_gen",
+    "docket_id", "service", "scope_includes", "scope_excludes",
     "mode", "end_clock", "anchors", "anchor_checked", "rest_included", "rest_clock",
     "rest_hours", "lunch_at_house", "awake_watch", "coverage_for", "courtesy",
     "created_at", "updated_at",
@@ -670,6 +671,14 @@ def insert_shift(conn: sqlite3.Connection, values: dict) -> Shift:
         "verify_retry_at": values.get("verify_retry_at"),
         "parent_notified_at": None,
         "child_notified_at": None,
+        "generation": int(values.get("generation", 0) or 0),
+        # a shift that is born confirmed comes from the household's own stabilized
+        # docket: that worker is the person the house already knows.
+        "verified_directly": int(bool(values.get(
+            "verified_directly",
+            values.get("status") == ShiftStatus.confirmed.value and bool(values.get("worker_phone")),
+        ))),
+        "parent_notified_gen": int(values.get("parent_notified_gen", -1)),
         "docket_id": values.get("docket_id", ""),
         "service": values.get("service", ""),
         "scope_includes": dumps(values.get("scope_includes", [])),
@@ -708,7 +717,8 @@ def _shift(row) -> Shift:
     data["scope_excludes"] = loads(data.get("scope_excludes"), [])
     data["anchors"] = loads(data.get("anchors"), [])
     data["anchor_checked"] = loads(data.get("anchor_checked"), [])
-    for flag in ("courtesy", "rest_included", "lunch_at_house", "awake_watch"):
+    for flag in ("courtesy", "rest_included", "lunch_at_house", "awake_watch",
+                 "verified_directly"):
         data[flag] = bool(data.get(flag))
     return Shift(**data)
 
