@@ -33,6 +33,10 @@ DECLINE_MARKERS = (
     "येणार नाही", "येऊ शकत नाही",
 )
 
+# A centre's "kal kisi ko bhej denge" is deliberately NOT in the confirm list: it is
+# a promise to go and ask somebody else, and it becomes a booking only when the
+# person it names has been rung and said a time. See social.PROXY.
+
 # The polite yes. These are the soft nos that look like commitment.
 HEDGE_MARKERS = (
     "dekhti hoon", "dekhti hu", "dekh ke batati", "dekh kar batati", "dekh leti",
@@ -53,8 +57,6 @@ CONFIRM_MARKERS = (
     "aa jaungi", "aa jaunga", "aa jaayegi", "aa jayegi", "aa jaayenge", "aa jayenge",
     "aa rahi hoon", "aa raha hoon", "aa rahi hu", "pahunch jaungi", "pahunch jaunga",
     "pahunch jaayegi", "aaungi", "aaunga", "aa jayengi",
-    "bhej denge", "bhej rahe", "bhej rahi", "bhej diya", "bhej dena",
-    "bhej sakte", "bhej sakti", "bhej sakta", "bhejenge", "bhejengi", "bhejegi", "bhejega",
     "aa jayengi", "aa jayenga", "pahunch jayengi", "pahunch jayega",
     "pakka", "pakka aa", "yes", "haan ji aa", "haan aa", "ha aa",
     "आ जाऊँगी", "आ जाऊंगी", "आ जाएगी", "आ जाएंगे", "आ जाएँगी", "आएँगी", "पहुँच जाऊँगी",

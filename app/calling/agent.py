@@ -21,6 +21,7 @@ from ..languages import CallLanguage
 from ..models import HelpRequest, Provider
 from ..services.sarvam import SarvamClient
 from .plan import build_task, opening_line, system_prompt
+from .task import normalize
 from .requirements import CENTRE_SCHEMA, CentreAnswer
 from .task import UNKNOWN, envelope, extract_prompt, validate
 
@@ -52,6 +53,10 @@ class GoalCallAgent:
         self.language = language
         self.sarvam = sarvam
         self.item = build_task(request, provider, language)
+        # what this call is allowed to bring back comes from its own task, not from
+        # a list of centre fields: her own call answers about her round
+        declared = (normalize(self.item.get("must_collect") or {}).get("properties") or {})
+        self.capturable = set(declared) | set(CAPTURABLE)
         self.max_turns = max_turns
         self.max_seconds = max_seconds
         self.values: dict = {}
@@ -66,7 +71,14 @@ class GoalCallAgent:
     def elapsed(self) -> float:
         return time.monotonic() - self._started
 
+    @property
+    def audience(self) -> str:
+        return self.item.get("audience") or "centre"
+
     def _missing(self) -> list[str]:
+        if self.audience == "worker":
+            # her own call has two questions, and neither of them is who she is
+            return [key for key in ("coming", "arrival_time") if key not in self.values]
         if self.values.get("can_serve") is False:
             return []
         missing: list[str] = []
@@ -81,6 +93,8 @@ class GoalCallAgent:
 
     @property
     def bookable(self) -> bool:
+        if self.audience == "worker":
+            return bool(self.values.get("coming")) and bool(self.values.get("arrival_time"))
         return CentreAnswer(values=self.values).bookable
 
     def _state_block(self) -> str:
@@ -154,7 +168,7 @@ class GoalCallAgent:
 
     def _absorb(self, captured: dict) -> None:
         for key, value in captured.items():
-            if key not in CAPTURABLE or value in (None, "", UNKNOWN):
+            if key not in self.capturable or value in (None, "", UNKNOWN):
                 continue
             self.values[key] = _coerce(key, value)
         if self.values.get("can_serve") is False:
@@ -187,7 +201,7 @@ class GoalCallAgent:
         """The captured values, or None if the call established nothing."""
         if not self.values:
             return None
-        clean = dict(self.values)
+        clean = {key: _coerce(key, value) for key, value in self.values.items()}
         # A yes without a person and a time is not an arrangement.
         if clean.get("can_serve") is True and not self.bookable:
             clean.setdefault("notes", "")
@@ -217,14 +231,15 @@ class GoalCallAgent:
         if not isinstance(payload, dict):
             return
         for key, value in payload.items():
-            if key not in CAPTURABLE or value in (None, "", UNKNOWN):
+            if key not in self.capturable or value in (None, "", UNKNOWN):
                 continue
             self.values.setdefault(key, _coerce(key, value))
 
     def envelope(self) -> dict:
+        # the answer is checked against this call's own task, not against a centre's
         return envelope(
             result=self.result(),
-            schema=CENTRE_SCHEMA,
+            schema=self.item.get("must_collect") or CENTRE_SCHEMA,
             transcript=self.transcript,
             outcome=_outcome(self.finished_reason, self.values),
         )
@@ -237,8 +252,8 @@ class GoalCallAgent:
         """
         self.transcript = transcript or []
         if self.sarvam is None:
-            return envelope(result=None, schema=CENTRE_SCHEMA, transcript=self.transcript,
-                            outcome="completed")
+            return envelope(result=None, schema=self.item.get("must_collect") or CENTRE_SCHEMA,
+                            transcript=self.transcript, outcome="completed")
         try:
             payload = await self.sarvam.complete_json(
                 "You extract structured answers from a phone transcript. Reply with one JSON object.",
@@ -266,7 +281,8 @@ def _outcome(reason: str | None, values: dict) -> str:
 
 
 def _coerce(key: str, value):
-    if key in {"can_serve", "police_verified"}:
+    if key in {"can_serve", "police_verified", "coming", "arrived", "understood",
+               "will_do", "done", "knows_address", "knows_time", "will_come"}:
         if isinstance(value, bool):
             return value
         text = str(value).strip().lower()

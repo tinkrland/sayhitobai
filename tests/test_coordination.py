@@ -188,7 +188,9 @@ def test_commitment_reads_the_polite_haan() -> None:
     assert classify("सुबह साढ़े सात बजे आ जाऊँगी").kind == CONFIRMED
     assert classify("ஏழு மணிக்கு வருகிறேன்").anchor == "07:00"
     assert classify("theek hai").kind == TENTATIVE
-    assert classify("haan bhej denge, 8 baje tak").kind == CONFIRMED
+    # a centre's promise is a promise to go and ask somebody else: it is not the
+    # worker's commitment, and it only becomes one when she is rung herself
+    assert classify("haan bhej denge, 8 baje tak").kind == TENTATIVE
     print("commitment: polite haan is not a commitment")
 
 

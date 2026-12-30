@@ -79,9 +79,27 @@ def schema_problems(schema) -> list[dict]:
     return problems
 
 
+def normalize(schema) -> dict:
+    """One shape for a task's fields.
+
+    Some tasks are written as a json schema and some as a flat field map. The
+    validator, the field list and the extraction prompt must all read both, or a
+    short call's answer is silently thrown away as an unknown key.
+    """
+    schema = schema or {}
+    if not isinstance(schema, dict) or schema.get("properties"):
+        return schema if isinstance(schema, dict) else {}
+    properties = {key: spec for key, spec in schema.items()
+                  if isinstance(spec, dict) and "type" in spec}
+    if not properties:
+        return schema
+    return {"type": "object", "properties": properties, "required": list(schema.get("required") or [])}
+
+
 def validate(value, schema, path: str = "$") -> list[dict]:
     """A small validator for exactly the subset a call result needs."""
     problems: list[dict] = []
+    schema = normalize(schema)
     if not isinstance(schema, dict):
         return [{"path": path, "problem": "schema", "why": "the schema is an object"}]
 
@@ -148,7 +166,7 @@ def envelope(result=None, schema=None, transcript=None, outcome=None, error=None
 
 def fields(schema: dict) -> list[dict]:
     rows = []
-    for key, subschema in ((schema or {}).get("properties") or {}).items():
+    for key, subschema in (normalize(schema).get("properties") or {}).items():
         subschema = subschema or {}
         rows.append({
             "field": key,
@@ -165,7 +183,7 @@ def extract_prompt(item: dict, transcript: list[dict]) -> str:
     lines.append(f"the goal of the call was: {item.get('goal')}")
     if item.get("notes"):
         lines.append(f"context: {item['notes']}")
-    schema = item.get("must_collect") or {}
+    schema = normalize(item.get("must_collect") or {})
     if schema.get("properties"):
         lines.append("")
         lines.append("answer these fields, and nothing else:")

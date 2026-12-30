@@ -22,6 +22,7 @@ from .. import repository as repo
 from .commitment import assess, classify, drift_eta
 from ..languages import call_language
 from ..care import policy as care
+from . import social
 from ..models import ContactRole, Household, Shift, ShiftMode, ShiftStatus
 from . import notify
 from . import tasks as short_tasks
@@ -249,11 +250,19 @@ async def verify_worker(
         return shift
 
     # A polite yes that never reached the person walking through the door.
+    read = social.classify(
+        _last_utterance(envelope), from_centre=bool(shift.reference_name), context="booking"
+    )
     shift = repo.update_shift(
         conn, shift.id, status=ShiftStatus.tentative.value,
         verify_retry_at=_iso(now + timedelta(minutes=VERIFY_RETRY_MIN)),
     )
-    repo.add_shift_event(conn, shift.id, "worker_not_verified", {"result": result})
+    repo.add_shift_event(conn, shift.id, "worker_not_verified", {
+        "result": result, "social_state": read.state, "evidence": read.evidence,
+        "next": read.next_action,
+    })
+    if read.state == social.PROXY:
+        repo.add_shift_event(conn, shift.id, "proxy_unverified", {"evidence": read.evidence})
     return shift
 
 
@@ -310,6 +319,9 @@ async def pulse(
         return repo.update_shift(
             conn, shift.id, status=ShiftStatus.at_risk.value, pulse_at=None
         )
+    # 07:00 and still nothing: silence is the answer, and it is the same answer as
+    # an explicit "nahi aaungi". Morning dispatch starts now, not at 09:00.
+    repo.add_shift_event(conn, shift.id, "silent_drop", {"attempts": 2})
     return repo.update_shift(
         conn, shift.id, status=ShiftStatus.at_risk.value, pulse_at=None, pulse_retry_at=None
     )
@@ -420,6 +432,19 @@ async def arrival_check(
         shift = repo.update_shift(conn, shift.id, status=ShiftStatus.arrived.value, checkin_at=None)
         await _tell_parent(conn, shift, household, "checkin", sender, now)
         repo.add_shift_event(conn, shift.id, "arrived", {})
+        return shift
+
+    # "bas paanch minute" is not five minutes. Take the read, apply the honest
+    # buffer, and ask where she actually is before telling the parent anything.
+    read = social.classify(_last_utterance(envelope), context="arrival")
+    if read.state == social.TIME_COMPRESSION:
+        buffered = now + timedelta(minutes=social.buffer_eta(read.buffer_minutes))
+        shift = repo.update_shift(conn, shift.id, eta_at=_iso(buffered), checkin_at=None)
+        repo.add_shift_event(conn, shift.id, "time_compression_buffered", {
+            "said": read.evidence, "buffer_minutes": social.buffer_eta(read.buffer_minutes),
+            "ask": read.ask,
+        })
+        await _tell_parent(conn, shift, household, "delayed", sender, now)
         return shift
 
     eta = _eta_iso(result.get("eta"), shift, household)

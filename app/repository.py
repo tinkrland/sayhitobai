@@ -326,6 +326,11 @@ def upsert_booking(conn: sqlite3.Connection, booking: Booking) -> Booking:
     return get_booking(conn, booking.request_id)
 
 
+def delete_booking(conn: sqlite3.Connection, request_id: str) -> None:
+    conn.execute("DELETE FROM bookings WHERE request_id = ?", (request_id,))
+    conn.commit()
+
+
 def get_booking(conn: sqlite3.Connection, request_id: str) -> Booking | None:
     row = conn.execute(
         "SELECT * FROM bookings WHERE request_id = ?", (request_id,)

@@ -232,6 +232,30 @@ async def dispatch_round(
             return made
     if centres:
         made.extend(await asyncio.gather(*(one(provider) for provider in centres)))
+
+    # Mandatory sub-routine: a centre naming a worker is not a confirmation. The
+    # person it named gets one call, herself, before the house hears anything.
+    fresh = repo.get_request(conn, request_id)
+    booking = repo.get_booking(conn, request_id)
+    if fresh is not None and booking is not None and \
+            fresh.status is RequestStatus.pending_verification and booking.worker_phone:
+        named = Provider(
+            id=f"worker_booked_{request_id}",
+            name=booking.worker_name,
+            phone=booking.worker_phone,
+            kind="worker",
+            priority=0,
+        )
+        verified = await call_centre(
+            conn, fresh, named, rail=rail, sarvam=sarvam, settings=settings,
+            sender=sender, round_no=round_no, attempt_no=1,
+        )
+        made.append(verified)
+        if verified.status is not AttemptStatus.confirmed:
+            # the proposal is withdrawn: nobody confirmed it, so it is not an
+            # arrangement the house should ever be told about
+            repo.delete_booking(conn, request_id)
+            repo.set_request_status(conn, request_id, RequestStatus.searching)
     return made
 
 
@@ -288,6 +312,7 @@ async def call_centre(
         settings=settings,
         sarvam=sarvam,
         sender=sender,
+        rail=rail,
     )
 
 
@@ -306,6 +331,7 @@ async def apply_envelope(
     settings: Settings,
     sarvam: SarvamClient | None = None,
     sender=None,
+    rail: CallRail | None = None,
 ) -> CallAttempt:
     # Re-read: the copy handed in was taken before this round flipped the
     # request to searching, and acting on a stale status cancels a live call.
@@ -319,13 +345,21 @@ async def apply_envelope(
 
     repo.update_attempt(conn, attempt.id, result=result, transcript=transcript, error=error)
 
-    if request.status != RequestStatus.searching:
+    live = {RequestStatus.searching, RequestStatus.pending_verification}
+    if request.status not in live:
         repo.update_attempt(conn, attempt.id, status=AttemptStatus.cancelled.value)
         return repo.get_attempt(conn, attempt.id)
 
     answer = CentreAnswer.from_result(result)
 
-    if status == "available" and answer.bookable:
+    # A worker's own call is bookable on her round, not on a centre's field list:
+    # she has no can_serve to give, and asking her who will come would be absurd.
+    worker_yes = (
+        provider.kind == "worker"
+        and bool(result.get("coming"))
+        and bool(result.get("arrival_time"))
+    )
+    if (status == "available" and answer.bookable) or worker_yes:
         # A yes with no clock time is the polite haan. It stays tentative: not
         # booked, and the other centres are left warm instead of cancelled.
         commitment = assess_commitment(
@@ -347,7 +381,7 @@ async def apply_envelope(
 
         await _confirm(
             conn, request, repo.get_attempt(conn, attempt.id), provider, answer,
-            settings=settings, sarvam=sarvam, sender=sender,
+            settings=settings, sarvam=sarvam, sender=sender, rail=rail,
         )
         return repo.get_attempt(conn, attempt.id)
 
@@ -387,6 +421,7 @@ async def _confirm(
     settings: Settings,
     sarvam: SarvamClient | None,
     sender,
+    rail: CallRail | None = None,
 ) -> Booking:
     values = answer.values
     booking = Booking(
@@ -407,11 +442,54 @@ async def _confirm(
         reference_name=provider.name,
         confirmed_at=utcnow(),
     )
+    named_person = bool(str(values.get("worker_name") or "").strip()) and bool(
+        str(values.get("worker_phone") or "").strip()
+    )
+    if not provider.id.startswith("worker_") and not named_person:
+        # "kal kisi ko bhej denge" with no name and no number is not a proposal at
+        # all: there is nobody to ring, so nothing is written down as arranged.
+        repo.set_request_status(conn, request.id, RequestStatus.searching)
+        repo.update_attempt(conn, attempt.id, result={
+            **(attempt.result or {}), "social_state": "proxy_unverified",
+            "next": "extract_direct_number",
+        })
+        return booking
+
+    previous = repo.get_booking(conn, request.id)
+    if provider.id.startswith("worker_booked_") and previous is not None:
+        # The direct verification call confirms the arrangement the centre described.
+        # Whatever she did not restate stays as it was: her yes is about arriving,
+        # not about renegotiating the rate on a six second call.
+        booking.reference_name = previous.reference_name or booking.reference_name
+        booking.rate_rupees = booking.rate_rupees if booking.rate_rupees is not None else previous.rate_rupees
+        booking.rate_basis = booking.rate_basis or previous.rate_basis
+        booking.scope = previous.scope or booking.scope
+        booking.frequency = previous.frequency or booking.frequency
+        booking.service_date = booking.service_date or previous.service_date
+        if booking.police_verified is None:
+            booking.police_verified = previous.police_verified
     repo.upsert_booking(conn, booking)
-    repo.set_request_status(conn, request.id, RequestStatus.confirmed)
     repo.update_attempt(conn, attempt.id, status=AttemptStatus.confirmed.value)
+
     if not provider.id.startswith("worker_"):
         repo.note_provider_outcome(conn, provider.id, True)
+
+    if not provider.id.startswith("worker_"):
+        # A centre saying "kal kisi ko bhej denge" is a promise to go and ask
+        # somebody else. The named person has not spoken, so nothing is confirmed
+        # and the parent hears nothing: first the mandatory direct verification.
+        repo.set_request_status(conn, request.id, RequestStatus.pending_verification)
+        repo.update_attempt(conn, attempt.id, result={
+            **(attempt.result or {}),
+            "social_state": "proxy_unverified",
+            "next": "direct_worker_verify",
+        })
+        # the round does the direct verification once, after the centres have
+        # finished: three centres naming the same person must not mean three calls
+        return booking
+
+
+    repo.set_request_status(conn, request.id, RequestStatus.confirmed)
 
     for other in repo.list_attempts(conn, request.id):
         if other.id == attempt.id or other.status.value not in OPEN_ATTEMPT_STATUSES:

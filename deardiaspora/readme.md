@@ -18,3 +18,16 @@ the real research task is building a cultural translation & social-state layer b
 	- respectful register & tone: knowing when to address someone as didi, bhaiya, or ji, keeping calls brief and warm rather than sounding like a call-center script, and never putting an elderly parent on the spot.
 
 it's the deep anthropological + behavioral work of mapping how indian households actually negotiate, hedge, reciprocate, and recover and compiling those unwritten social rules into deterministic agent routines that's the moat over another twilio wrapper. yk what they say. when in rome, do as romans do. when in india, a confirmation is not a confirmation till they are physically at your doorstep 🤷🏻‍♀️.
+
+---
+
+## where this lives in the code
+
+* `app/coordination/social.py` - the deterministic mapping: hedge, proxy, silence,
+  time compression, firm. Phrase lists, no model.
+* `app/coordination/commitment.py` - the whole-call read, which cannot be talked into
+  a booking by a centre's promise.
+* `app/coordination/tasks.py` - the 06:30 pulse works her round out loud instead of
+  asking a yes/no question.
+* `app/orchestration/engine.py` - a centre's promise is `pending_verification` until
+  the person it named has said a time herself.

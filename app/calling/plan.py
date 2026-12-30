@@ -13,7 +13,7 @@ from __future__ import annotations
 from ..languages import CallLanguage
 from ..models import HelpRequest, Provider
 from .requirements import CENTRE_SCHEMA, HOUSEHOLD_FIELDS, WORKER_SCHEMA, household_gaps
-from .task import task
+from .task import normalize, task
 
 SERVICE_WORDS = {
     "jharu_pocha": "cleaning (jharu-pocha)",
@@ -59,6 +59,12 @@ def build_task(request: HelpRequest, provider: Provider, language: CallLanguage)
     """One call, described as a goal plus the fields it must bring back."""
     if provider.kind == "worker":
         return build_worker_task(request, provider, language)
+    item = _centre_task(request, provider, language)
+    item["audience"] = "centre"
+    return item
+
+
+def _centre_task(request: HelpRequest, provider: Provider, language: CallLanguage) -> dict:
     fields = _request_fields(request)
     service = SERVICE_WORDS.get(request.service_type.value, "household work")
     frequency = FREQUENCY_WORDS.get(fields["frequency"], "as discussed")
@@ -127,6 +133,17 @@ SERVICE_WORDS_LOCAL = {
 def opening_line(request: HelpRequest, provider: Provider, language: CallLanguage) -> str:
     """A deterministic first line, used if the model is slow or unavailable."""
     prefix = language.locale.split("-")[0]
+    if provider.kind == "worker":
+        name = provider.name or "didi"
+        where = " ".join(part for part in (request.society, request.flat) if part) or request.area or "ghar"
+        if prefix == "hi":
+            return (
+                f"नमस्ते {name} जी, बस पूछना था, आज आपका राउट क्या है? "
+                f"{where} कितने बजे पहुँचेंगी?"
+            )
+        if prefix == "ta":
+            return f"வணக்கம் {name}, இன்று உங்கள் ரவுண்ட் என்ன? {where} எத்தனை மணிக்கு வருவீங்க?"
+        return f"Hi {name}, morning. What's your round today, and what time will you reach {where}?"
     local = SERVICE_WORDS_LOCAL.get(prefix)
     service = (local or SERVICE_WORDS).get(request.service_type.value, "household work")
     place = request.area or request.city or "our area"
@@ -149,9 +166,34 @@ def question_order(request: HelpRequest) -> list[str]:
     return [labels.get(key, key) for key in order]
 
 
+def _field_lines(schema: dict) -> str:
+    """The capturable fields, written out from the task's own schema."""
+    properties = normalize(schema).get("properties") or {}
+    lines = []
+    for name, spec in properties.items():
+        kind = spec.get("type") or "text"
+        if spec.get("enum"):
+            kind = "|".join(spec["enum"])
+        elif kind == "boolean":
+            kind = "true/false"
+        elif kind == "number":
+            kind = "number"
+        elif kind == "string":
+            kind = "text"
+        lines.append(f"{name} ({kind})")
+    return ", ".join(lines) if lines else "nothing: close the call"
+
+
 def system_prompt(item: dict, language: CallLanguage) -> str:
     """The agent's instructions, built from the task so it cannot drift from it."""
-    return f"""You are a phone agent for sayhitobai, calling a domestic help centre in urban India \
+    audience = item.get("audience") or "centre"
+    who = (
+        "the household's own worker, who already knows the house and the work"
+        if audience == "worker"
+        else "a domestic help centre in urban India"
+    )
+    field_lines = _field_lines(item.get("must_collect") or {})
+    return f"""You are a phone agent for sayhitobai, calling {who} \
 on behalf of a household. You are on a live call and every line you say is spoken aloud.
 
 THE GOAL OF THIS CALL
@@ -178,11 +220,11 @@ came up, leave the field out instead of guessing no.
 - Keep notes to one short line in the household's language. Do not summarise the whole call.
 - Never default a number to 0 or a yes/no to false. "Zero rupees" is 0, "we cannot verify" is \
 false, and silence is neither: leave the field out.
-- First capture everything they just told you, then ask the next missing thing. A centre often
-  answers three questions in one sentence; all three belong in the same reply.
+- First capture everything they just told you, then ask the next missing thing. People often
+  answer three questions in one sentence; all three belong in the same reply.
 - Capture only what they actually said. Never invent a time, a name, a number or a rate.
-- If they cannot serve this area, date or work: capture decline_reason and any alternative_time, \
-then close politely.
+- If this house is not on their round today: capture decline_reason and any alternative_time, \
+then close politely, warmly, and without arguing.
 - Set closing=true when the call has what it came for, or when they decline, or when they ask to stop.
 
 ALWAYS REPLY WITH ONE JSON OBJECT and nothing else:
@@ -191,11 +233,7 @@ ALWAYS REPLY WITH ONE JSON OBJECT and nothing else:
   "closing": false}}
 
 FIELDS YOU MAY CAPTURE
-can_serve (true/false), start_date (YYYY-MM-DD), arrival_time ("HH:MM"), duration_hours (number),
-frequency_confirmed (daily|alternate_days|weekly|one_time|monthly), worker_name (text),
-worker_phone (text), rate_amount (number), rate_basis (per_visit|per_hour|monthly),
-police_verified (true/false),
-worker_languages (text), scope_agreed (text), alternative_time (text), decline_reason (text), notes (text)"""
+{field_lines}"""
 
 
 def build_worker_task(request: HelpRequest, provider: Provider, language: CallLanguage) -> dict:
@@ -233,4 +271,6 @@ def build_worker_task(request: HelpRequest, provider: Provider, language: CallLa
         notes.append("The gate needs her name and number on the card; she is already known to the guard.")
     if request.notes:
         notes.append(f"Household notes: {request.notes}")
-    return task(goal, WORKER_SCHEMA, success, notes="\n".join(notes), language=language)
+    item = task(goal, WORKER_SCHEMA, success, notes="\n".join(notes), language=language)
+    item["audience"] = "worker"
+    return item

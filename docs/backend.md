@@ -287,3 +287,25 @@ replacement read exactly the same lines.
 * Photon credentials, so messages are dry run today
 * a centre directory worth calling, and the price data to rank on
 * an inbound path for a centre calling back
+
+## the social-state layer
+
+`app/coordination/social.py` maps a speech act to a hard state before any model is
+asked anything, because a model trained on western politeness hears "haan, dekhti
+hoon" and answers confirmed.
+
+| what was said | state | what happens |
+| --- | --- | --- |
+| "dekhti hoon", "subah batati hoon", "try karti hoon" | `soft_hedge` | never confirmed, fallback stays warm |
+| a centre's "kal kisi ko bhej denge" | `proxy_unverified` | extract the worker's own number and ring her |
+| nothing at 06:30 and nothing at 06:45 | `silent_drop` | at 07:00 it is the same as "nahi aaungi": morning dispatch |
+| "bas paanch minute", "nikal rahi hoon" | `time_compression` | +25-40 minutes, and ask where she actually is |
+| a clock time that survived her round | `firm` | the only bookable state |
+
+Two consequences that used to be wrong in this repo:
+
+* a centre's promise no longer confirms anything. The booking is a proposal until the
+  person it names has said a time herself (`RequestStatus.pending_verification`), and
+  a promise with no name and no number writes nothing down at all.
+* the call to a worker is not a centre call: its task, its field list and its opening
+  line all come from the task, not from a hardcoded centre schema.

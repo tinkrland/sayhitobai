@@ -40,12 +40,31 @@ class RuleSarvam:
 
     async def complete_json(self, system: str, user: str) -> dict:
         self.calls += 1
+        if "a phone call has finished" in user:
+            # the extraction pass wants the fields flat, not a conversational turn
+            if "coming" in user and "can_serve" not in user:
+                return {"coming": True, "arrival_time": "08:00"}
+            data = {
+                "can_serve": True, "arrival_time": "07:30", "worker_name": "Sunita Devi",
+                "worker_phone": "+919810000001", "rate_amount": 400, "rate_basis": "monthly",
+                "police_verified": True, "scope_agreed": "jharu-pocha aur bartan",
+                "frequency_confirmed": "daily", "start_date": "2026-12-30",
+            }
+            for key in self.omit:
+                data.pop(key, None)
+            return data
         if "START THE CALL" in user:
             return {"say": "नमस्ते, नोएडा से बोल रहा हूँ। सफाई के लिए कामगार चाहिए, भेज सकते हैं?",
                     "captured": {}, "closing": False}
 
         said = user.split("THEY JUST SAID:", 1)[-1].lower()
         known = user.split("ALREADY CAPTURED:", 1)[-1].split("STILL NEEDED:", 1)[0]
+
+        # the direct verification call, to the person the centre named: the worker
+        # task has no can_serve and asks about her round
+        if "can_serve" not in user and "coming" in user:
+            return {"say": "ठीक है, धन्यवाद।", "closing": True,
+                    "captured": {"coming": True, "arrival_time": "08:00"}}
 
         if self.decline or "nahi" in said or "नहीं" in said:
             return {"say": "ठीक है, धन्यवाद।", "closing": True,
@@ -129,11 +148,29 @@ def seed(conn) -> None:
                                 "area": "Sector 12", "city": "Noida", "priority": 30})
 
 
+class RoutingRail(SimulatedRail):
+    """Different people on the other end say different things.
+
+    A centre talks about sending somebody; the worker herself talks about her
+    round. One script for both is how a test lies to you.
+    """
+
+    def __init__(self, by_phone: dict[str, list[str]]):
+        super().__init__([])
+        self.by_phone = by_phone
+
+    async def run(self, *, item: dict, phone: str, agent) -> dict:
+        self.script = list(self.by_phone.get(phone, self.by_phone.get("*", [])))
+        return await super().run(item=item, phone=phone, agent=agent)
+
+
 YES_SCRIPT = [
     "हाँ, भेज सकते हैं।",
     "सुबह साढ़े सात बजे।",
     "सुनीता देवी आएँगी।",
-    "चार सौ रुपये महीने का, कमीशन चार सौ, पंद्रह दिन में बदल देंगे, पुलिस वेरिफाइड है।",
+    "चार सौ रुपये महीने का, पुलिस वेरिफाइड है।",
+    "हाँ, आठ बजे पहुँच जाऊँगी।",
+    "तीन घर पहले हैं, फिर आपका।",
 ]
 
 
@@ -144,8 +181,12 @@ async def scenario_confirm() -> None:
     sarvam = RuleSarvam(DRAFT)
     sender = FakeSender()
 
+    rail = RoutingRail({
+        "+919810000001": ["हाँ, आठ बजे पहुँच जाऊँगी।", "तीन घर पहले हैं, फिर आपका।"],
+        "*": YES_SCRIPT,
+    })
     request = await engine.intake(
-        conn, settings=settings, sarvam=sarvam, rail=SimulatedRail(YES_SCRIPT), sender=sender,
+        conn, settings=settings, sarvam=sarvam, rail=rail, sender=sender,
         household_id="hh_1", contact_phone="+919811111111",
         text="कल सुबह सफाई के लिए कोई भेज दीजिए, गोदावरी अपार्टमेंट बी-402",
     )
@@ -156,14 +197,16 @@ async def scenario_confirm() -> None:
     booking = repo.get_booking(conn, request.id)
     assert booking is not None
     assert booking.worker_name == "Sunita Devi"
-    assert booking.arrival_time == "07:30"
+    # the centre said 07:30, the person who is actually coming said 08:00, and hers
+    # is the one that goes on the card: the centre's word was only ever a proxy
+    assert booking.arrival_time == "08:00", booking.arrival_time
     assert booking.rate_rupees == 400 and booking.rate_basis == "monthly"
     assert booking.rate_rupees == 400
     assert booking.police_verified is True
     assert booking.service_date == "2026-12-30"
 
     body = sender.sent[0][1]
-    for needle in ("Sunita Devi", "07:30", "₹400", "Police verified"):
+    for needle in ("Sunita Devi", "08:00", "₹400", "Police verified"):
         assert needle in body, (needle, body)
 
     attempts = repo.list_attempts(conn, request.id)
@@ -243,7 +286,9 @@ async def scenario_partial_yes() -> None:
     )
     assert repo.get_booking(conn, request.id) is None
     first = repo.list_attempts(conn, request.id)[0]
-    assert first.status.value in {"failed", "no_answer"}
+    # an incomplete yes is a tentative, not a failure: the centre is still worth
+    # ringing back, and the follow-up is what turns it into a person and a time
+    assert first.status.value in {"failed", "no_answer", "tentative"}, first.status
     assert first.next_followup_at, "an incomplete yes gets followed up"
     print("scenario_partial_yes ok")
 
@@ -257,8 +302,12 @@ async def scenario_translation() -> None:
     sarvam = RuleSarvam(draft)
     sender = FakeSender()
 
+    rail = RoutingRail({
+        "+919810000001": ["हाँ, आठ बजे पहुँच जाऊँगी।", "तीन घर पहले हैं, फिर आपका।"],
+        "*": YES_SCRIPT,
+    })
     request = await engine.intake(
-        conn, settings=settings, sarvam=sarvam, rail=SimulatedRail(YES_SCRIPT), sender=sender,
+        conn, settings=settings, sarvam=sarvam, rail=rail, sender=sender,
         household_id="hh_5", contact_phone="+919811111115", text="naalai safai venum",
         language="ta-IN",
     )

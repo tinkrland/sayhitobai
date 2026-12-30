@@ -36,6 +36,7 @@ class RequestStatus(str, Enum):
     received = "received"
     structured = "structured"
     searching = "searching"
+    pending_verification = "pending_verification"  # a centre named a worker; she has not spoken yet
     confirmed = "confirmed"
     unfilled = "unfilled"
     cancelled = "cancelled"
