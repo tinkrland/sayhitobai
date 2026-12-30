@@ -1,5 +1,6 @@
 # sayhitobai
 
+
 in many desi households, arranging domestic help is a recurring coordination challenge, especially for elderly people who rely on   workers for jharu-pocha, bartan, cooking, other household needs. between calling different agencies, checking availability, following up with workers who ask to be contacted again, & confirming who is actually coming and when, a simple household requirement can turn into a surprisingly time-consuming task. 
 
 > sayhitobai recognizes how hiring someone to do chores has somehow become a chore in itself and handles the ever-so-familiar going-around-in-circles bit. by doing the chasing for you and making all the dreaded calls you'd have to make just to make sure the maid is actually coming tomorrow, it lets you sit back and relax.
@@ -8,22 +9,21 @@ rather than giving families another directory of phone numbers to dial themselve
 
 ---
 
- <img width="60%" height="60%" alt="image" align="left" src="https://github.com/user-attachments/assets/34db7270-3c7e-411e-af4e-70c7a12b0fcb" />
+ <img width="50%" height="50%" alt="image" align="left" src="https://github.com/user-attachments/assets/34db7270-3c7e-411e-af4e-70c7a12b0fcb" />
+
 
 ## modality
 
 ### localization
-⠀- indus languages (sarvam.ai + livekit) <br>
-⠀- transliterated languages into latin script <br>
+⠀- indus languages <br>
+⠀⠀⠀- sarvam.ai <br>
+⠀⠀⠀- gnani.ai artha <br>
+⠀- transliteration to english <br>
 ⠀- hinglish/other mashups
 
 ### contact surfaces
 ⠀- whatsapp (photon.codes) <br>
 ⠀- imessage/rcs fallback (photon.codes) <br>
-⠀- no separate app or dashboard
-
-### calling
-⠀- phone call (heycall-e.com + heyphony)
 
 <br>
 
@@ -106,6 +106,7 @@ rather than giving families another directory of phone numbers to dial themselve
   * elderly parents often won't call their kids abroad to complain that the maid didn't show up because they don't want to worry them, silently struggling through chores alone until hours later.
 
 ---
+<img width="25%" height="25%" alt="image" align="left" src="https://github.com/user-attachments/assets/766edc54-d4a7-41cc-8ef2-0cc4ba606f04" /> 
 
 ## the attempt
-we've seen how ai has mastered busywork calls in the recent months, but, only in the world where words mean things. sayhitobai is built for the unique desi landscape and the world where words and "yes" don't mean anything. it abstracts away the daily running around of keeping up with your existing workers, substitutes, and local agencies—handling the 6:30 am "aaj aa rahi ho na?" check-ins, chasing callbacks, and re-verifying every time an aya or maid changes. instead of you spending mornings managing polite non-commitments across languages, sayhitobai absorbs the entire follow-up loop in the background and delivers one clean confirmation once someone is actually locked in.
+we've seen how ai has mastered busywork calls in the recent months, but, only in the world where words mean things. sayhitobai is built for the unique desi landscape and the world where words and "yes" don't mean anything. it abstracts away the daily running around of keeping up with your existing workers, substitutes, and local agencies by handling the 6:30 am "aaj aa rahi ho na?" check-ins, chasing callbacks, and re-verifying every time an aya or maid changes. instead of you spending mornings managing polite non-commitments across languages, sayhitobai absorbs the entire follow-up loop in the background and delivers one clean confirmation once someone is actually locked in.
