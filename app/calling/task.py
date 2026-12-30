@@ -181,7 +181,7 @@ def extract_prompt(item: dict, transcript: list[dict]) -> str:
                      "and never invent a field that is not listed.")
         lines.append(
             f'for a number or a true/false field, "{UNKNOWN}" is the answer unless they actually said it: '
-            "never default to 0 and never default to false, because 0 commission and an unverified "
+            "never default to 0 and never default to false, because a zero and an unverified "
             "worker are facts, not blanks."
         )
     lines.append("")

@@ -100,7 +100,6 @@ CREATE TABLE IF NOT EXISTS bookings (
     frequency TEXT NOT NULL DEFAULT '',
     rate_rupees REAL,
     rate_basis TEXT NOT NULL DEFAULT '',
-    commission_rupees REAL,
     replacement_days REAL,
     police_verified INTEGER,
     reference_name TEXT NOT NULL DEFAULT '',
@@ -369,7 +368,6 @@ _ADDED_COLUMNS = {
     "bookings": {
         "frequency": "TEXT NOT NULL DEFAULT ''",
         "rate_basis": "TEXT NOT NULL DEFAULT ''",
-        "commission_rupees": "REAL",
         "replacement_days": "REAL",
         "police_verified": "INTEGER",
         "reference_name": "TEXT NOT NULL DEFAULT ''",

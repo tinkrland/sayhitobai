@@ -36,20 +36,18 @@ three channels, in the order a household trusts them:
 
 the agency economy, from the agencies' own pages and an ilo study of mumbai:
 
-* the placement fee is **one month's salary**, usually payable before the worker joins
-  (maidprovider, urbanmaid). some charge the household and cut the worker's monthly
-  pay instead - ezyhelpers advertises the opposite ("helpers keep their full salary,
-  no monthly cuts") because the cut is common enough to be a selling point.
-* the ilo study describes the standard contract: the agency supplies **and guarantees**
-  a worker for **eleven months** for a fee, which is where "replacement included"
-  comes from.
+* what a centre charges, and what the bai's contract with it says, is **not ours to
+  model**. we are the consumer side: the household wants someone to arrive. agency
+  pages do advertise placement fees (one month's pay is the common quote, and an ilo
+  study of mumbai describes an eleven-month supply-and-guarantee contract), but that
+  is the household's or the worker's arrangement, not a field in our backend.
 * the market is unregulated enough that fraud is a genre: fee taken and nobody sent,
   one worker's aadhaar shown and a different woman arriving, agencies advertising on
   whatsapp and instagram with no office. reviews of one such service describe exactly
   the substitution problem the product exists to catch.
 
-consequence: an agency record needs commission, guarantee window, replacement terms,
-and whether it cuts the worker's pay. a "yes" from a centre is not a worker.
+consequence: an agency record needs a replacement window and the name of the person they
+are sending. no commission, no salary, no payroll. a "yes" from a centre is not a worker.
 
 ## 3. money
 
@@ -127,10 +125,11 @@ holds identity, verification and reference - nothing from a western compliance r
    task/care.
 2. **badli is a first-class role**, not a flag: a named substitute with her own record,
    her own rate, and her own verification state.
-3. **agency terms on the record**: commission, guarantee window, replacement count,
-   whether it cuts the worker's pay.
-4. **rate as agreed, not computed**: monthly or per-visit, plus a diwali bonus field and
-   an advance ledger.
+3. **agency terms on the record**: only the replacement window and the name they are
+   sending. the bai's contract with her agency is hers, not our data.
+4. **the price the household agreed, as it agreed it**: monthly or per visit, on the card.
+   no salary ledger, no payroll, no advance book, and the diwali bonus stays a household
+   custom we do not manage.
 5. **leave policy per household**: 2-4 paid leaves a month as the default, festival
    leave treated as taken.
 6. **the festival calendar** as data, with diwali as the peak.

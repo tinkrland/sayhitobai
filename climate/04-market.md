@@ -5,7 +5,7 @@ the supply the household already has, and the parts of it that cannot be trusted
 ## three kinds of supply
 
 * **saved numbers**: her bai, her cook, the aya, the badli who covers, the plumber she has used for years. the strongest supply there is, and the reason the product must start from the household's own phone book rather than from a directory.
-* **local service centres and agencies**: they hold a bench, take a commission, promise replacements within a window, and say "kal kisi ko bhej denge" before they have called anyone. useful for exactly the days the saved numbers fail.
+* **local service centres and agencies**: they hold a bench and promise a replacement within a window, and say "kal kisi ko bhej denge" before they have called anyone. what they charge, and what the bai's contract with them says, is her business and not our data: we are the consumer side, and the only question we answer is who is coming and when. useful for exactly the days the saved numbers fail.
 * **nearby providers**: the bai's sister in the next tower, the centre two lanes away, the worker a neighbour recommends. reachable, verifiable by reference, and invisible to any catalogue.
 
 **consequence:** the provider graph is the asset: saved numbers first, centres second, nearby third, each with a trust level and a last-confirmed date.

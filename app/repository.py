@@ -289,9 +289,9 @@ def upsert_booking(conn: sqlite3.Connection, booking: Booking) -> Booking:
     conn.execute(
         """INSERT INTO bookings (request_id, provider_id, worker_name, worker_phone,
                service_date, arrival_time, duration_hours, scope, frequency, rate_rupees,
-               rate_basis, commission_rupees, replacement_days, police_verified,
+               rate_basis, replacement_days, police_verified,
                reference_name, confirmed_at)
-           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
            ON CONFLICT(request_id) DO UPDATE SET
                provider_id=excluded.provider_id,
                worker_name=excluded.worker_name,
@@ -303,7 +303,6 @@ def upsert_booking(conn: sqlite3.Connection, booking: Booking) -> Booking:
                frequency=excluded.frequency,
                rate_rupees=excluded.rate_rupees,
                rate_basis=excluded.rate_basis,
-               commission_rupees=excluded.commission_rupees,
                replacement_days=excluded.replacement_days,
                police_verified=excluded.police_verified,
                reference_name=excluded.reference_name,
@@ -320,7 +319,6 @@ def upsert_booking(conn: sqlite3.Connection, booking: Booking) -> Booking:
             booking.frequency,
             booking.rate_rupees,
             booking.rate_basis,
-            booking.commission_rupees,
             booking.replacement_days,
             None if booking.police_verified is None else int(booking.police_verified),
             booking.reference_name,

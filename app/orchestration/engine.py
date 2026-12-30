@@ -363,7 +363,6 @@ async def _confirm(
         frequency=str(values.get("frequency_confirmed") or request.frequency or ""),
         rate_rupees=_as_float(values.get("rate_amount")),
         rate_basis=str(values.get("rate_basis") or ""),
-        commission_rupees=_as_float(values.get("commission_amount")),
         replacement_days=_as_float(values.get("replacement_days")),
         police_verified=values.get("police_verified")
         if isinstance(values.get("police_verified"), bool)

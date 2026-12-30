@@ -62,7 +62,9 @@ Researched from how agencies and placement centres in metros work:
 * pricing moves with area, BHK, number of family members, hours and whether it is
   daily or monthly (Bangalore part time runs 2,500 to 5,000 a month for one slot,
   live in 15,000 to 25,000);
-* most centres charge about a month's pay as commission and promise a replacement
+* a centre promises a replacement inside a window. What the agency charges the bai, and
+  what her arrangement with it says, is her business: we are the consumer side and do not
+  model commission or pay
   inside a window, so the window is the field worth asking;
 * gated societies ask for ID and police verification before a gate pass, so
   "police verified" is a real question with a real answer;
@@ -84,7 +86,7 @@ centre that says yes without either is followed up, never booked.
 make a valid decline fail validation. Completeness is enforced by the booking
 gate, not by the schema.
 
-**Unknown is not zero.** "No commission" is 0, "we cannot verify" is false, and
+**Unknown is not zero.** "No replacement window" is 0, "we cannot verify" is false, and
 silence is neither. The extraction prompt says so explicitly, because a model will
 otherwise happily report a free agency and an unverified worker.
 
@@ -314,7 +316,7 @@ anchors and rest terms are settled.
   enum, required and invented fields, envelope states, the plan carries the
   researched fields, the booking gate, the agent loop, a transcript-only rail, and
   Photon intent parsing
-* `tests/test_flow.py`: five scenarios, all offline: confirm (with commission,
+* `tests/test_flow.py`: five scenarios, all offline: confirm (with a rate,
   replacement and verification in the message), everyone declines, no answer then
   follow-up, partial yes, and a Tamil household getting a Tamil confirmation
 * live Sarvam: a casual Hindi message extracts society, flat, 2BHK, 2 bathrooms,

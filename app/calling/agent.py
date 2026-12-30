@@ -271,7 +271,7 @@ def _coerce(key: str, value):
             return value
         text = str(value).strip().lower()
         return text in {"true", "yes", "haan", "ha", "1", "y", "verified"}
-    if key in {"duration_hours", "rate_amount", "commission_amount", "replacement_days"}:
+    if key in {"duration_hours", "rate_amount", "replacement_days"}:
         try:
             return float(str(value).replace("₹", "").replace(",", "").strip())
         except ValueError:

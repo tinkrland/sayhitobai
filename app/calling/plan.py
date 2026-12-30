@@ -3,7 +3,7 @@
 The plan is where the research earns its keep. A centre is not asked "can you
 come tomorrow". It is asked the things a centre actually needs in order to say
 yes: which society and flat, what size home, how many people, which tasks, how
-often, for how many hours, from when, and what it will cost including commission
+often, for how many hours, from when, and what it will cost
 and the replacement window. Fields the family already answered are stated, not
 asked again.
 """
@@ -100,7 +100,7 @@ def build_task(request: HelpRequest, provider: Provider, language: CallLanguage)
 
     success = (
         "A yes or no about this date and area, and if yes: the arrival time, the worker's name and "
-        "phone, the rate and what it covers, the commission, and the replacement window."
+        "phone, the rate and what it covers, and the replacement window."
     )
 
     return task(
@@ -141,7 +141,7 @@ def opening_line(request: HelpRequest, provider: Provider, language: CallLanguag
 def question_order(request: HelpRequest) -> list[str]:
     """The asks, in the order a centre expects them."""
     order = ["can_serve", "arrival_time", "start_date", "worker_name", "worker_phone",
-             "rate_amount", "rate_basis", "commission_amount", "replacement_days",
+             "rate_amount", "rate_basis", "replacement_days",
              "police_verified", "scope_agreed"]
     labels = {question.key: question.label for question in HOUSEHOLD_FIELDS}
     return [labels.get(key, key) for key in order]
@@ -166,14 +166,15 @@ RULES
 - One short sentence per turn, then one question. Never two questions at once.
 - The person may be hard of hearing or in a noisy shop: plain words, slow, repeat numbers if asked.
 - Never share the household's phone number, flat number or name. Never agree to pay anything, \
-never promise a commission, never confirm a booking on the household's behalf.
-- Ask about the rate, the commission and the replacement window. These are the three things \
-centres leave out and households find out too late.
+never promise money on the household's behalf, never confirm a booking on its behalf.
+- Ask about the rate and the replacement window. These are the two things centres leave out \
+and households find out too late. Never ask what the agency charges the worker: that is her \
+business, not the household's.
 - If the household needs a police verified worker, ask about it in so many words and wait for the \
 answer. Only set police_verified to false if they actually said they cannot verify; if it never \
 came up, leave the field out instead of guessing no.
 - Keep notes to one short line in the household's language. Do not summarise the whole call.
-- Never default a number to 0 or a yes/no to false. "No commission" is 0, "we cannot verify" is \
+- Never default a number to 0 or a yes/no to false. "No replacement window" is 0, "we cannot verify" is \
 false, and silence is neither: leave the field out.
 - First capture everything they just told you, then ask the next missing thing. A centre often
   answers three questions in one sentence; all three belong in the same reply.
@@ -191,5 +192,5 @@ FIELDS YOU MAY CAPTURE
 can_serve (true/false), start_date (YYYY-MM-DD), arrival_time ("HH:MM"), duration_hours (number),
 frequency_confirmed (daily|alternate_days|weekly|one_time|monthly), worker_name (text),
 worker_phone (text), rate_amount (number), rate_basis (per_visit|per_hour|monthly),
-commission_amount (number), replacement_days (number), police_verified (true/false),
+replacement_days (number), police_verified (true/false),
 worker_languages (text), scope_agreed (text), alternative_time (text), decline_reason (text), notes (text)"""

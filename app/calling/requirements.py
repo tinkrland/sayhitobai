@@ -7,8 +7,9 @@ Researched from how agencies and placement centres in metros work, not invented:
 * pricing is quoted per task slot and moves with area, BHK, number of family
   members, hours and whether it is daily or monthly (Bangalore part time
   2,500 to 5,000 a month for one slot; live in 15,000 to 25,000);
-* most centres charge about one month's pay as commission and promise a
-  replacement inside a window, so the window is the thing worth asking;
+* a centre promises a replacement inside a window, so the window is the thing worth
+  asking. what the agency charges, and what the bai's arrangement with it is, is not
+  ours to model: we are the consumer side, and the question we answer is who is coming;
 * gated societies ask for ID and police verification before a gate pass, so
   "police verified" is a real field and not a nice to have;
 * cooking is priced and staffed differently by veg or non veg and by how many
@@ -86,7 +87,6 @@ CENTRE_SCHEMA: dict = {
             "enum": ["per_visit", "per_hour", "monthly", "unknown"],
             "description": "what that amount buys",
         },
-        "commission_amount": {"type": "number", "description": "one time agency commission, rupees, 0 if none"},
         "replacement_days": {"type": "number", "description": "days they will replace the worker within, 0 if none"},
         "police_verified": {"type": "boolean", "description": "is the worker police verified or ID checked"},
         "worker_languages": {"type": "string", "description": "languages the worker speaks"},

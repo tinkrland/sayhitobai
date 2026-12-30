@@ -120,7 +120,7 @@ def test_plan_carries_the_researched_fields() -> None:
     for needle in ("Godavari Apartments", "2BHK", "2 bathrooms", "4 people", "every day", "2 hours"):
         assert needle in goal, (needle, goal)
     assert "police verified" in goal
-    assert "commission" in item["success"] and "replacement window" in item["success"]
+    assert "rate" in item["success"] and "replacement window" in item["success"]
     assert "police verified" in item["notes"]
     assert item["must_collect"]["required"] == ["can_serve"]
 
@@ -167,7 +167,7 @@ async def test_agent_loop_and_null_rail() -> None:
         {"say": "कितने बजे?", "captured": {"can_serve": True}},
         {"say": "नाम?", "captured": {"arrival_time": "07:30"}},
         {"say": "धन्यवाद।", "captured": {"worker_name": "Sunita", "rate_amount": 400,
-                                        "commission_amount": 400, "replacement_days": 15},
+                                        "replacement_days": 15},
          "closing": True},
     ])
     agent = GoalCallAgent(request=request, provider=PROVIDER, language=language, sarvam=sarvam)
