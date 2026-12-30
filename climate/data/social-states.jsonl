@@ -1,0 +1,48 @@
+{"utterance": "haan didi, aaj aath baje pahunch jaungi", "speaker": "bai", "state": "firm", "clock_given": true, "reason": "clock given while describing round"}
+{"utterance": "main saat baje nikal jaungi, aapke yahan aath baje tak", "speaker": "bai", "state": "firm", "clock_given": true, "reason": "leaving time plus arrival"}
+{"utterance": "aaj teen ghar hain pehle, nau baje tak aa jaungi", "speaker": "bai", "state": "firm", "clock_given": true, "reason": "route described with arrival"}
+{"utterance": "दस बजे तक पहुँच जाऊँगी, बर्तन कर दूँगी", "speaker": "bai", "state": "firm", "clock_given": true, "reason": "clock in hindi"}
+{"utterance": "காலை எட்டு மணிக்கு வருவேன்", "speaker": "bai", "state": "firm", "clock_given": true, "reason": "tamil clock"}
+{"utterance": "সকাল সাতটা নাগাদ পৌঁছে যাব", "speaker": "aya", "state": "firm", "clock_given": true, "reason": "bengali clock"}
+{"utterance": "सकाळी आठ वाजता येईन", "speaker": "bai", "state": "firm", "clock_given": true, "reason": "marathi clock"}
+{"utterance": "aaya didi, subah chhe baje se pehle pahunch jaungi, nebulizer ka time hai na", "speaker": "aya", "state": "firm", "clock_given": true, "reason": "aya anchored"}
+{"utterance": "dekhti hoon, subah batati hoon", "speaker": "bai", "state": "soft_hedge", "clock_given": false, "reason": "classic hedge"}
+{"utterance": "haan haan, dekh ke batati hoon", "speaker": "bai", "state": "soft_hedge", "clock_given": false, "reason": "polite yes plus deferral"}
+{"utterance": "try karti hoon, pakka nahi bol sakti", "speaker": "bai", "state": "soft_hedge", "clock_given": false, "reason": "explicit not sure"}
+{"utterance": "pata nahi abhi, soch ke batati hoon", "speaker": "aya", "state": "soft_hedge", "clock_given": false, "reason": "unknown plus deferral"}
+{"utterance": "देख लेती हूँ, फिर बताती हूँ", "speaker": "bai", "state": "soft_hedge", "clock_given": false, "reason": "hindi hedge"}
+{"utterance": "பார்த்துட்டு சொல்கிறேன்", "speaker": "bai", "state": "soft_hedge", "clock_given": false, "reason": "tamil hedge"}
+{"utterance": "দেখি, জানিয়ে দেব", "speaker": "aya", "state": "soft_hedge", "clock_given": false, "reason": "bengali hedge"}
+{"utterance": "baghte, sangu tari", "speaker": "bai", "state": "soft_hedge", "clock_given": false, "reason": "marathi transliterated hedge"}
+{"utterance": "kal kisi ko bhej denge", "speaker": "centre", "state": "proxy_unverified", "clock_given": false, "reason": "no name, no number"}
+{"utterance": "haan haan, koi bhej denge aapke area mein", "speaker": "centre", "state": "proxy_unverified", "clock_given": false, "reason": "unnamed worker"}
+{"utterance": "abhi koi nahi hai, kal arrange kar denge", "speaker": "centre", "state": "proxy_unverified", "clock_given": false, "reason": "nobody available now"}
+{"utterance": "dekh ke batayenge, kisi ko bhej denge", "speaker": "centre", "state": "proxy_unverified", "clock_given": false, "reason": "check and send"}
+{"utterance": "aapko koi bhej denge subah tak", "speaker": "centre", "state": "proxy_unverified", "clock_given": false, "reason": "unnamed promise"}
+{"utterance": "we will send someone tomorrow morning", "speaker": "centre", "state": "proxy_unverified", "clock_given": false, "reason": "english promise"}
+{"utterance": "centre se baat karke bhej denge", "speaker": "centre", "state": "proxy_unverified", "clock_given": false, "reason": "centre to centre"}
+{"utterance": "kal kisi ko bhejenge, aap tension mat lo", "speaker": "centre", "state": "proxy_unverified", "clock_given": false, "reason": "reassurance, no person"}
+{"utterance": "bas paanch minute mein pahunch rahi hoon", "speaker": "bai", "state": "time_compression", "clock_given": false, "reason": "five minute lie"}
+{"utterance": "nikal rahi hoon, raste mein hoon", "speaker": "bai", "state": "time_compression", "clock_given": false, "reason": "on the way"}
+{"utterance": "bas thodi der mein, aa rahi hoon", "speaker": "bai", "state": "time_compression", "clock_given": false, "reason": "vague proximity"}
+{"utterance": "almost there didi, bas signal hai", "speaker": "bai", "state": "time_compression", "clock_given": false, "reason": "hinglish on the way"}
+{"utterance": "बस निकल रही हूँ, पाँच मिनट", "speaker": "bai", "state": "time_compression", "clock_given": false, "reason": "hindi compression"}
+{"utterance": "வந்துட்டேன், ஐந்து நிமிஷம்", "speaker": "bai", "state": "time_compression", "clock_given": false, "reason": "tamil compression"}
+{"utterance": "রিক্সা পেয়েছি, পাঁচ মিনিট", "speaker": "aya", "state": "time_compression", "clock_given": false, "reason": "bengali compression"}
+{"utterance": "gadi mil gayi, paanch minute", "speaker": "aya", "state": "time_compression", "clock_given": false, "reason": "vehicle found"}
+{"utterance": "nahi aa paungi, aaj chutti hai", "speaker": "bai", "state": "declined", "clock_given": false, "reason": "leave"}
+{"utterance": "aaj nahi aa sakti, gaon ja rahi hoon", "speaker": "bai", "state": "declined", "clock_given": false, "reason": "village trip"}
+{"utterance": "nahi aaungi, tabiyat theek nahi", "speaker": "aya", "state": "declined", "clock_given": false, "reason": "illness"}
+{"utterance": "aaj band hai, kal baat karein", "speaker": "centre", "state": "declined", "clock_given": false, "reason": "closed"}
+{"utterance": "koi nahi hai, sab log gaon gaye hain", "speaker": "centre", "state": "declined", "clock_given": false, "reason": "nobody available"}
+{"utterance": "नहीं आ पाऊँगी, छुट्टी है", "speaker": "bai", "state": "declined", "clock_given": false, "reason": "hindi decline"}
+{"utterance": "வர முடியாது, லீவ்", "speaker": "bai", "state": "declined", "clock_given": false, "reason": "tamil decline"}
+{"utterance": "আসতে পারব না, ছুটি", "speaker": "aya", "state": "declined", "clock_given": false, "reason": "bengali decline"}
+{"utterance": "", "speaker": "bai", "state": "silent_drop", "clock_given": false, "reason": "no answer at 06:30"}
+{"utterance": "", "speaker": "bai", "state": "silent_drop", "clock_given": false, "reason": "no answer at 06:45"}
+{"utterance": "", "speaker": "centre", "state": "silent_drop", "clock_given": false, "reason": "centre line dead"}
+{"utterance": "", "speaker": "aya", "state": "silent_drop", "clock_given": false, "reason": "phone switched off"}
+{"utterance": "", "speaker": "bai", "state": "silent_drop", "clock_given": false, "reason": "one ring and cut"}
+{"utterance": "", "speaker": "bai", "state": "silent_drop", "clock_given": false, "reason": "number busy"}
+{"utterance": "", "speaker": "centre", "state": "silent_drop", "clock_given": false, "reason": "nobody picks up"}
+{"utterance": "", "speaker": "aya", "state": "silent_drop", "clock_given": false, "reason": "no answer on the day"}
