@@ -131,6 +131,7 @@ def scenario_the_call_is_shaped_for_a_bai() -> None:
         call_locale="hi-IN", service_type="bartan", needed_date="2026-12-31",
         time_window="07:00-09:00", duration_hours=1.5, society="Godavari Apartments",
         flat="B-402", area="Sector 12", city="Noida", status=RequestStatus.structured,
+        created_at="2026-12-30T06:00:00+05:30", updated_at="2026-12-30T06:00:00+05:30",
     )
     item = build_task(stub_request, provider, call_language("hi-IN"))
     assert "Sunita" in item["goal"] and "what time" in item["goal"], item["goal"]
