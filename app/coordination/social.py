@@ -83,7 +83,8 @@ ALIASES = {
 # ---------------------------------------------------------------- the surfaces
 DECLINE_MARKERS = (
     "nahi aa", "nahi aaungi", "nahi aaunga", "nahi aa paungi", "nahi ho payega",
-    "aaj band", "band hai", "can't come", "cannot come", "not coming",
+    "aaj band", "band hai", "cant do", "can't do", "cannot do", "not possible",
+    "spare us", "refused to help", "can't come", "cannot come", "not coming",
     "won't come", "no one available", "kisi ko nahi bhej", "koi nahi hai",
     "aaj nahi aa sakti",
     "नहीं आ", "नहीं भेज", "बंद है", "வர முடியாது", "আসতে পারব না",
@@ -131,7 +132,7 @@ HEDGE_MARKERS = (
     "karta hoon", "karti hoon", "kar deti hoon", "try karti", "try karta",
     "koshish", "batati hoon", "bata dungi", "baad mein bata",
     "ho sakta hai", "shayad", "pata nahi", "malum nahi", "confirm nahi",
-    "pakka nahi", "soch ke", "dekhna padega", "maybe", "i'll try",
+    "pakka nahi", "soch ke", "dekhna padega", "random reasons", "excuses", "maybe", "i'll try",
     "let me check", "will let you know", "not sure",
     "देखती हूँ", "देखती हूं", "देख लेती", "करती हूँ", "कोशिश", "शायद",
     "पता नहीं", "पक्का नहीं", "பார்க்கிறேன்", "சொல்கிறேன்",
@@ -190,6 +191,7 @@ CALLBACK_STALL_MARKERS = (
 
 # The roster is not made yet: the centre decides at 6:30-7:30 who is free.
 ROSTER_MARKERS = (
+    "bahut kam", "kam ho gayi", "kam hai staff", "staff kam", "shortage", "no staff",
     "subah pata chalega", "subah 7 baje pata", "roster dekhe", "roster dekh ke",
     "kaun free hai pata nahi", "saat baje pata", "morning pata chalega",
     "shokale roster", "shokale dekhe bolbo", "sakali mahiti hoil",

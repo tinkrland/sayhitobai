@@ -22,8 +22,9 @@ from app.coordination.social import (  # noqa: E402
     DECLINE, FIRM, PROXY, SILENCE, SOFT_HEDGE, TIME_COMPRESSION, classify,
 )
 
-DATA = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-                    "climate", "data", "social-states.jsonl")
+BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA = os.path.join(BASE, "climate", "data", "social-states.jsonl")
+FIELDWORK = os.path.join(BASE, "climate", "data", "fieldwork-states.jsonl")
 
 ALIASES = {
     "decline": DECLINE, "declined": DECLINE, "no": DECLINE,
@@ -57,7 +58,7 @@ def load(path: str = DATA) -> list[dict]:
 
 
 def measure(verbose: bool = False) -> dict:
-    rows = load()
+    rows = load(DATA) + load(FIELDWORK)
     hits: Counter = Counter()
     totals: Counter = Counter()
     misses: dict[str, list[dict]] = defaultdict(list)

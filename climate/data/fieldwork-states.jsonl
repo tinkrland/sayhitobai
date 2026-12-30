@@ -1,0 +1,6 @@
+{"utterance":"she said i cant do","speaker":"bai","state":"declined","provenance":"reported","source":"https://reddit.com/r/noida/comments/1tglfs0"}
+{"utterance":"she will come in 5 min","speaker":"bai","state":"time_compression","provenance":"reported","source":"https://reddit.com/r/bangalore/comments/1d5rrv7"}
+{"utterance":"she says random reasons and excuses","speaker":"bai","state":"soft_hedge","provenance":"reported","source":"https://reddit.com/r/bangalore/comments/1d5rrv7"}
+{"utterance":"he said sir maid bahut kam ho gayi aajkal","speaker":"centre","state":"roster_uncertainty","provenance":"reported","source":"https://reddit.com/r/noida/comments/1tglfs0"}
+{"utterance":"they say please spare us this month","speaker":"centre","state":"declined","provenance":"verbatim","source":"https://timesofindia.indiatimes.com/city/mumbai/badli-bais-take-over-mumbai-households/articleshow/47612878.cms"}
+{"utterance":"badli bai, the domestic help who will replace your housemaid for a few extra bucks","speaker":"bai","state":"unverified_badli","provenance":"verbatim","source":"https://timesofindia.indiatimes.com/city/mumbai/badli-bais-take-over-mumbai-households/articleshow/47612878.cms"}

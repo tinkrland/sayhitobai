@@ -1,3 +1,7 @@
+# adaptionlabs
+
+**abandoned.** the owner asked for this by hand with tavily and firecrawl instead, and the runs never produced a row: seven invented datasets, all still `running` an hour later, with `download` answering 422 until a run yields rows. the ids stay here so the work is not repeated blindly. what replaced it is `FIELDWORK.md` and the two fieldwork files beside this one.
+
 # the invented dataset
 
 the classifier in `app/coordination/social.py` is a rule set, so it can be scored. what
