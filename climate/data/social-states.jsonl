@@ -6,7 +6,7 @@
 {"utterance": "সকাল সাতটা নাগাদ পৌঁছে যাব", "speaker": "aya", "state": "firm", "clock_given": true, "reason": "bengali clock"}
 {"utterance": "सकाळी आठ वाजता येईन", "speaker": "bai", "state": "firm", "clock_given": true, "reason": "marathi clock"}
 {"utterance": "aaya didi, subah chhe baje se pehle pahunch jaungi, nebulizer ka time hai na", "speaker": "aya", "state": "firm", "clock_given": true, "reason": "aya anchored"}
-{"utterance": "dekhti hoon, subah batati hoon", "speaker": "bai", "state": "soft_hedge", "clock_given": false, "reason": "classic hedge"}
+{"utterance": "dekhti hoon, subah batati hoon", "speaker": "bai", "state": "deferred_answer", "clock_given": false, "reason": "classic hedge", "note": "hedge plus an explicit morning promise: the morning promise is the operative read"}
 {"utterance": "haan haan, dekh ke batati hoon", "speaker": "bai", "state": "soft_hedge", "clock_given": false, "reason": "polite yes plus deferral"}
 {"utterance": "try karti hoon, pakka nahi bol sakti", "speaker": "bai", "state": "soft_hedge", "clock_given": false, "reason": "explicit not sure"}
 {"utterance": "pata nahi abhi, soch ke batati hoon", "speaker": "aya", "state": "soft_hedge", "clock_given": false, "reason": "unknown plus deferral"}
@@ -46,3 +46,37 @@
 {"utterance": "", "speaker": "bai", "state": "silent_drop", "clock_given": false, "reason": "number busy"}
 {"utterance": "", "speaker": "centre", "state": "silent_drop", "clock_given": false, "reason": "nobody picks up"}
 {"utterance": "", "speaker": "aya", "state": "silent_drop", "clock_given": false, "reason": "no answer on the day"}
+{"utterance": "subah batati hoon", "speaker": "bai", "state": "deferred_answer", "clock_given": false, "note": "promises to decide in the morning"}
+{"utterance": "savere dassdi aan ji", "speaker": "bai", "state": "deferred_answer", "clock_given": false, "note": "punjabi deferred"}
+{"utterance": "shokale janabo didi", "speaker": "bai", "state": "deferred_answer", "clock_given": false, "note": "bengali deferred"}
+{"utterance": "ravile parayam chechi", "speaker": "aya", "state": "deferred_answer", "clock_given": false, "note": "malayalam deferred"}
+{"utterance": "agar barish ruki toh aaungi", "speaker": "bai", "state": "conditional_escape", "clock_given": false, "note": "rain condition"}
+{"utterance": "je meenh rukeya taan aavangi", "speaker": "bai", "state": "conditional_escape", "clock_given": false, "note": "punjabi condition"}
+{"utterance": "onyo bari theke chharle ashbo", "speaker": "bai", "state": "conditional_escape", "clock_given": false, "note": "bengali condition"}
+{"utterance": "mattoru veettil ninnu irangiyal varam", "speaker": "aya", "state": "conditional_escape", "clock_given": false, "note": "malayalam condition"}
+{"utterance": "15 minute mein check karke batata hoon", "speaker": "centre", "state": "callback_stall", "clock_given": false, "note": "centre buys time"}
+{"utterance": "15 minute ch vekh ke dassda aan", "speaker": "centre", "state": "callback_stall", "clock_given": false, "note": "punjabi stall"}
+{"utterance": "15 minute pore dekhe janachhi", "speaker": "centre", "state": "callback_stall", "clock_given": false, "note": "bengali stall"}
+{"utterance": "15 minitat baghun sangto", "speaker": "centre", "state": "callback_stall", "clock_given": false, "note": "marathi stall"}
+{"utterance": "subah 7 baje pata chalega kaun free hai", "speaker": "centre", "state": "roster_uncertainty", "clock_given": false, "note": "roster not made"}
+{"utterance": "shokale roster dekhe bolbo", "speaker": "centre", "state": "roster_uncertainty", "clock_given": false, "note": "bengali roster"}
+{"utterance": "saat baje pata chalega", "speaker": "centre", "state": "roster_uncertainty", "clock_given": false, "note": "morning roster"}
+{"utterance": "gate pe hoon", "speaker": "bai", "state": "real_landmark", "clock_given": false, "note": "at the gate"}
+{"utterance": "gate te khadi aan", "speaker": "bai", "state": "real_landmark", "clock_given": false, "note": "punjabi gate"}
+{"utterance": "gate-er shamne achhi", "speaker": "bai", "state": "real_landmark", "clock_given": false, "note": "bengali gate"}
+{"utterance": "gate-il ethi chechi", "speaker": "aya", "state": "real_landmark", "clock_given": false, "note": "malayalam gate"}
+{"utterance": "aaj main nahi aa paungi, meri behen ko bhej rahi hoon", "speaker": "bai", "state": "unverified_badli", "clock_given": false, "note": "sends sister"}
+{"utterance": "aaj amar bodole Rekha jabe", "speaker": "bai", "state": "unverified_badli", "clock_given": false, "note": "bengali badli"}
+{"utterance": "udya konala tari pathavto, naav sangto", "speaker": "centre", "state": "proxy_unverified", "clock_given": false, "note": "marathi centre names nobody"}
+{"utterance": "naale oraale ayakkam", "speaker": "centre", "state": "proxy_unverified", "clock_given": false, "note": "malayalam centre proxy"}
+{"utterance": "aaj chutti chahiye, tabiyat theek nahi", "speaker": "bai", "state": "allowed_chutti", "clock_given": false, "note": "single day off"}
+{"utterance": "aaj jete parbo na, shorir kharap", "speaker": "bai", "state": "allowed_chutti", "clock_given": false, "note": "bengali sick day"}
+{"utterance": "agle hafte gaon ja rahi hoon das din ke liye", "speaker": "bai", "state": "gaon_leave", "clock_given": false, "note": "village trip"}
+{"utterance": "desher bari jachhi ek shoptaher jonno", "speaker": "bai", "state": "gaon_leave", "clock_given": false, "note": "bengali village"}
+{"utterance": "naattilekku pokunnu, pathu divasam", "speaker": "aya", "state": "gaon_leave", "clock_given": false, "note": "malayalam village"}
+{"utterance": "mujhe 11 baje dusre ghar pahunchna hai", "speaker": "bai", "state": "scope_pushback", "clock_given": false, "note": "time ceiling"}
+{"utterance": "bazar se kuch laana toh nahi hai na", "speaker": "bai", "state": "scope_pushback", "clock_given": false, "note": "task exclusion probe"}
+{"utterance": "khana wahin milega na didi", "speaker": "aya", "state": "scope_pushback", "clock_given": false, "note": "meals question"}
+{"utterance": "dopahar ko thoda aaram milega", "speaker": "aya", "state": "scope_pushback", "clock_given": false, "note": "bhaat-ghum question"}
+{"utterance": "sirf khana banana hai na", "speaker": "bai", "state": "scope_pushback", "clock_given": false, "note": "scope reassurance"}
+{"utterance": "shudhu ranna korte hobe to", "speaker": "bai", "state": "scope_pushback", "clock_given": false, "note": "bengali scope"}

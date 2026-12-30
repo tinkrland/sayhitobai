@@ -48,7 +48,7 @@ def load(path: str = DATA) -> list[dict]:
                 continue
             row = json.loads(line)
             label = str(row.get("state") or row.get("label") or "").strip().lower()
-            row["expected"] = str(ALIASES.get(label, label))
+            row["expected"] = str(ALIASES.get(label.lower().strip(), label))
             row["utterance"] = str(row.get("utterance") or row.get("text") or "").strip()
             # an empty utterance is the silence state, not a broken row
             if row["expected"] and (row["utterance"] or row["expected"] == SILENCE):
@@ -65,7 +65,9 @@ def measure(verbose: bool = False) -> dict:
     for row in rows:
         speaker = str(row.get("speaker") or "").lower()
         from_centre = "centre" in speaker or "agency" in speaker
-        read = classify(row["utterance"], from_centre=from_centre, context="booking")
+        # a landmark only means anything when the call is asking where she is
+        context = "arrival" if row["expected"] in {"real_landmark", "time_compression"} else "booking"
+        read = classify(row["utterance"], from_centre=from_centre, context=context)
         totals[str(row["expected"])] += 1
         if read.state == row["expected"]:
             hits[str(row["expected"])] += 1

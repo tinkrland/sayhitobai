@@ -9,10 +9,18 @@ silence is not a timeout error, it is the answer.
 So the speech act is mapped to a hard state *before* any model is asked anything,
 and the state decides what happens next. The model reads; this file rules.
 
-    polite hedge        -> soft_hedge       never confirmed, fallback stays warm
-    proxy promise       -> proxy_unverified must extract the worker's own number
-    silence at 07:00    -> silent_drop      treated exactly like "nahi aaungi"
-    "bas 5 minute"      -> time_compression +25-40 min, and ask for a landmark
+  commitment     hard_commit (a clock time), soft_hedge, deferred_answer,
+                 conditional_escape
+  centres        proxy_unverified, callback_stall, roster_uncertainty
+  time           time_compression, real_landmark
+  substitution   unverified_badli, allowed_chutti, gaon_leave
+  scope          scope_pushback
+  absence        declined, silent_drop, unknown
+
+The same five states wear different clothes in Hindi, Punjabi, Bengali, Malayalam
+and Marathi: "vekhdi aan ji, dassangi" is the same hedge as "dekhchi didi, bole
+debo" and "nokkatte chechi, parayam". The markers are grouped by state, in the
+scripts people actually type.
 """
 
 from __future__ import annotations
@@ -20,63 +28,238 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-FIRM = "firm"
+# ---------------------------------------------------------------- the states
+FIRM = "hard_commit"
 SOFT_HEDGE = "soft_hedge"
+DEFERRED = "deferred_answer"
+CONDITIONAL = "conditional_escape"
 PROXY = "proxy_unverified"
-DECLINE = "declined"
+CALLBACK_STALL = "callback_stall"
+ROSTER_UNCERTAIN = "roster_uncertainty"
 TIME_COMPRESSION = "time_compression"
+LANDMARK = "real_landmark"
+BADLI = "unverified_badli"
+CHUTTI = "allowed_chutti"
+GAON = "gaon_leave"
+SCOPE = "scope_pushback"
+DECLINE = "declined"
 SILENCE = "silent_drop"
 UNKNOWN = "unknown"
 
-BOOKABLE = {FIRM}
-KEEP_CHASING = {SOFT_HEDGE, PROXY, UNKNOWN, TIME_COMPRESSION}
+STATES = (
+    FIRM, SOFT_HEDGE, DEFERRED, CONDITIONAL, PROXY, CALLBACK_STALL, ROSTER_UNCERTAIN,
+    TIME_COMPRESSION, LANDMARK, BADLI, CHUTTI, GAON, SCOPE, DECLINE, SILENCE, UNKNOWN,
+)
 
+# What a booking may be made on. Everything else keeps the ladder warm.
+BOOKABLE = {FIRM}
+
+KEEP_CHASING = {
+    SOFT_HEDGE, DEFERRED, CONDITIONAL, PROXY, CALLBACK_STALL, ROSTER_UNCERTAIN,
+    TIME_COMPRESSION, SCOPE, UNKNOWN,
+}
+
+# The names the model used, kept as aliases so the dataset and older tests read
+# the same way.
+ALIASES = {
+    "firm": FIRM, "hard_commit": FIRM, "confirmed": FIRM,
+    "hedge": SOFT_HEDGE, "polite_hedge": SOFT_HEDGE, "soft_hedge": SOFT_HEDGE,
+    "deferred": DEFERRED, "deferred_answer": DEFERRED,
+    "conditional": CONDITIONAL, "conditional_escape": CONDITIONAL,
+    "proxy": PROXY, "proxy_unverified": PROXY, "proxy_promise": PROXY,
+    "callback_stall": CALLBACK_STALL,
+    "roster_uncertainty": ROSTER_UNCERTAIN, "roster_uncertain": ROSTER_UNCERTAIN,
+    "time_compression": TIME_COMPRESSION, "compression": TIME_COMPRESSION,
+    "landmark": LANDMARK, "real_landmark": LANDMARK, "arriving_now": LANDMARK,
+    "badli": BADLI, "unverified_badli": BADLI,
+    "chutti": CHUTTI, "allowed_chutti": CHUTTI, "single_day_leave": CHUTTI,
+    "gaon": GAON, "gaon_leave": GAON, "protected_gaon_leave": GAON,
+    "scope": SCOPE, "scope_pushback": SCOPE,
+    "decline": DECLINE, "declined": DECLINE,
+    "silence": SILENCE, "silent_drop": SILENCE,
+    "unknown": UNKNOWN,
+}
+
+# ---------------------------------------------------------------- the surfaces
 DECLINE_MARKERS = (
     "nahi aa", "nahi aaungi", "nahi aaunga", "nahi aa paungi", "nahi ho payega",
-    "chutti", "chhutti", "aaj band", "band hai", "gaon ja", "gaon jana",
-    "can't come", "cannot come", "not coming", "won't come", "no one available",
-    "kisi ko nahi bhej", "koi nahi hai", "नहीं आ", "नहीं भेज", "छुट्टी", "गाँव जा",
-    "வர முடியாது", "আসতে পারব না", "येणार नाही",
+    "aaj band", "band hai", "can't come", "cannot come", "not coming",
+    "won't come", "no one available", "kisi ko nahi bhej", "koi nahi hai",
+    "aaj nahi aa sakti",
+    "नहीं आ", "नहीं भेज", "बंद है", "வர முடியாது", "আসতে পারব না",
+    "যেতে পারব না", "येणार नाही", "വരാൻ പറ്റില്ല", "വരില്ല",
+)
+
+# A single day off, told to you as a fact rather than asked for.
+CHUTTI_MARKERS = (
+    "aaj chutti", "aaj chhutti", "chutti chahiye", "chhutti chahiye",
+    "tabiyat theek nahi", "tabiyat kharab", "bimar hoon", "beemar hoon",
+    "shorir kharap", "sorir kharap", "आज छुट्टी", "तबीयत ठीक नहीं", "तबीयत खराब", "बीमार हूँ",
+    "আজ ছুটি", "শরীর খারাপ", "আজ যেতে পারব না",
+    "आज सुट्टी", "प्रकृति ठीक नाही",
+    "ഇന്ന് അവധി", "സുഖമില്ല",
+)
+
+# The village trip: a multi-day absence where she expects her place held.
+GAON_DURATION = (
+    "das din", "10 din", "paanch din", "ek hafte", "agle hafte", "do hafte",
+    "mahina", "shoptaher", "pathu divasam", "दस दिन", "अगले हफ्ते", "दहा दिवस",
+    "দশ দিন", "এক সপ্তাহ", "പത്ത് ദിവസം",
+)
+GAON_MARKERS = (
+    "gaon ja", "gaon jana", "gaav ja", "desh ja", "desher bari", "ghar ja rahi",
+    "naattilekku", "naattil pok", "village ja", "native ja",
+    "गाँव जा", "गांव जा", "दस दिन", "अगले हफ्ते", "घर जा रही",
+    "দেশের বাড়ি", "গ্রামে যাচ্ছি", "দশ দিন",
+    "गावाला जा", "गावी जा", "दहा दिवस",
+    "നാട്ടിലേക്ക്", "നാട്ടിൽ പോക", "പത്ത് ദിവസം",
+)
+
+# Somebody else is being sent, and she is not on the phone to vouch for her.
+BADLI_MARKERS = (
+    "meri behen", "meri bahan", "behen ko bhej", "bahan ko bhej", "badli",
+    "mere badle", "rekha ko bhej", "usko bhej rahi", "kisi aur ko bhej rahi",
+    "dusri ko bhej", "someone else is coming", "my sister will come",
+    "bodole", "bodol", "मेरी बहन", "बहन को भेज", "बदली", "मेरे बदले", "दूसरी को भेज",
+    "আমার বোন", "বদলে", "আরেকজন",
+    "माझी बहीण", "दुसरीला पाठव",
+    "എന്റെ ചേച്ചി", "പകരം", "മറ്റൊരാളെ",
 )
 
 HEDGE_MARKERS = (
     "dekhti hoon", "dekhti hu", "dekh ke batati", "dekh leti", "dekhte hain",
     "karta hoon", "karti hoon", "kar deti hoon", "try karti", "try karta",
-    "koshish", "batati hoon", "bata dungi", "subah batati", "baad mein bata",
+    "koshish", "batati hoon", "bata dungi", "baad mein bata",
     "ho sakta hai", "shayad", "pata nahi", "malum nahi", "confirm nahi",
     "pakka nahi", "soch ke", "dekhna padega", "maybe", "i'll try",
     "let me check", "will let you know", "not sure",
-    "देखती हूँ", "देखती हूं", "देख लेती", "करती हूँ", "कोशिश", "बताती हूँ",
-    "शायद", "पता नहीं", "पक्का नहीं", "பார்க்கிறேன்", "சொல்கிறேன்", "দেখি",
-    "জানিয়ে দেব", "बघते", "सांगते",
+    "देखती हूँ", "देखती हूं", "देख लेती", "करती हूँ", "कोशिश", "शायद",
+    "पता नहीं", "पक्का नहीं", "பார்க்கிறேன்", "சொல்கிறேன்",
+    "দেখি", "দেখছি", "জানিয়ে দেব", "বলে দেব",
+    "बघते", "बघते आहे", "सांगते", "baghte", "baghto", "sangte", "sangu", "sangto",
+    "നോക്കട്ടെ", "നോക്കാം", "പറയാം",
+    "vekhdi aan", "vekhdi haan", "dassangi", "dasangi",
 )
 
-# The centre's promise, which is a promise to go and ask somebody else.
+# "I will tell you in the morning" is a promise to decide later, not to call.
+DEFERRED_MARKERS = (
+    "subah batati", "subah bataungi", "kal batati", "raat ko phone karti",
+    "shaam ko batati", "savere dassdi", "savere dasangi",
+    "shokale janabo", "shokale bole debo", "sakali sangte", "udya sangte",
+    "ravile parayam", "naale parayam", "pinne parayam",
+    "सुबह बताती", "सुबह बता दूँगी", "कल बताती", "शाम को बताती",
+    "সকালে জানাব", "সকালে বলে দেব", "सकाळी सांगते", "उद्या सांगते",
+    "രാവിലെ പറയാം", "നാളെ പറയാം",
+)
+
+# The condition that lets her off the hook without saying no.
+CONDITIONAL_MARKERS = (
+    "agar barish", "barish ruki", "agar free", "free hui toh", "agar time mila",
+    "dusre ghar se", "doosre ghar se", "agar tabiyat", "agar ho paya",
+    "barish thamle", "brishti thamle", "onyo bari", "je meenh",
+    "paus thamblya", "dusrya gharatun", "mazha ninnal", "mattoru veettil",
+    "if it stops raining", "if i finish", "if i get free",
+    "अगर बारिश", "बारिश रुकी", "दूसरे घर से", "अगर फ्री",
+    "বৃষ্টি থামলে", "অন্য বাড়ি", "पाऊस थांबल्या", "दुसऱ्या घरातून",
+    "മഴ മാറിയാൽ", "മറ്റൊരു വീട്ടിൽ നിന്ന്",
+)
+
 PROXY_MARKERS = (
     "kisi ko bhej denge", "kisi ko bhejenge", "kisi ko bhej dena", "koi bhej denge",
-    "aapko koi bhej", "hum bhej denge", "bhej denge", "bhej dena", "bhejenge",
+    "aapko koi bhej", "hum bhej denge", "bhej denge", "bhejenge",
     "arrange kar denge", "dekh ke batayenge", "check karke batayenge",
     "abhi nahi hai", "abhi koi nahi", "kal kisi ko", "centre se baat",
     "we will send someone", "we'll send", "will arrange",
+    "kise nu bhej devange", "pathiye debo", "ekjon ke pathiye", "ayakkam",
+    "konala tari pathavto", "pathavto",
     "किसी को भेज देंगे", "भेज देंगे", "इंतज़ाम कर देंगे", "देख के बताएंगे",
+    "পাঠিয়ে দেব", "পাঠাব", "पाठवतो", "कोणाला तरी पाठव",
+    "അയക്കാം", "ഒരാളെ അയക്കാം",
 )
 
-# "I'm almost there", said from a bus stop three lanes away.
+# "call back in fifteen minutes" is a timer, not an answer.
+CALLBACK_STALL_MARKERS = (
+    "15 minute mein", "15 min mein", "pandrah minute", "line pe raho",
+    "abhi dekh ke batata", "abhi check karke", "thodi der mein batata",
+    "call back", "call me back", "abhi busy",
+    "15 minute ch", "15 minitat", "15 minute pore", "10 minute pore",
+    "15 मिनट में", "अभी देख के बताता", "लाइन पे रहो",
+    "১৫ মিনিট", "এখন দেখে জানাচ্ছি", "१५ मिनिटात", "आत्ता बघून सांगतो",
+    "15 മിനിറ്റ്", "നോക്കി പറയാം",
+)
+
+# The roster is not made yet: the centre decides at 6:30-7:30 who is free.
+ROSTER_MARKERS = (
+    "subah pata chalega", "subah 7 baje pata", "roster dekhe", "roster dekh ke",
+    "kaun free hai pata nahi", "saat baje pata", "morning pata chalega",
+    "shokale roster", "shokale dekhe bolbo", "sakali mahiti hoil",
+    "सुबह पता चलेगा", "सुबह सात बजे पता", "रोस्टर देख",
+    "সকালে রোস্টার", "সকালে দেখে বলব", "सकाळी कळेल",
+    "രാവിലെ അറിയാം", "രാവിലെ നോക്കാം",
+)
+
 TIME_COMPRESSION_MARKERS = (
-    "bas paanch minute", "bas 5 minute", "paanch minute", "5 minute", "5 min",
+    "bas paanch minute", "bas 5 minute", "paanch minute",
     "panch minute", "nikal rahi hoon", "nikal gayi hoon", "nikal chuki",
     "raste mein hoon", "aa rahi hoon", "pahunch rahi hoon", "bas pahunchi",
     "thodi der mein", "on the way", "almost there", "just 5 minutes",
+    "nikli hoyi", "nikal chuki aan", "ei toh beriye", "beriye gechi",
+    "nighalech", "ippo irangiyitte", "irangiyitte",
     "पाँच मिनट", "पांच मिनट", "निकल रही हूँ", "रास्ते में", "आ रही हूँ",
+    "বেরিয়ে গেছি", "নিকলেছি", "মিনিট", "রিক্সা", "রিকশা", "निघाले", "निघाले आहे", "வந்துட்டேன்",
+    "ഇറങ്ങിയിട്ടുണ്ട്", "വഴിയിൽ", "അഞ്ച് മിനിറ്റ്",
+)
+
+# Physically at the gate is the only arrival signal that stops the chasing.
+LANDMARK_MARKERS = (
+    "gate pe hoon", "gate pe hu", "gate par hoon", "lift mein hoon", "lift me hu",
+    "gate te khadi", "gate-er shamne", "gate-il ethi", "gate-var aale",
+    "main road crossing", "building ke bahar", "niche khadi hoon", "at the gate",
+    "गेट पे हूँ", "गेट पर हूँ", "लिफ्ट में हूँ", "गेटवर", "गेटजवळ",
+    "গেটে আছি", "লিফটে", "ഗേറ്റിൽ", "ലിഫ്റ്റിൽ",
+)
+
+# Boundaries arrive as questions, not refusals.
+SCOPE_MARKERS = (
+    "dusre ghar pahunchna", "doosre ghar pahunchna", "11 baje nikalna",
+    "gyarah baje nikalna", "jaldi nikalna hai",
+    "bazar se kuch laana", "market se kuch laana", "sirf khana banana",
+    "khana wahin milega", "khaana wahin milega", "dopahar ko aaram",
+    "dopahar mein aaram", "aaram milega", "lunch milega", "chai milegi",
+    "extra kaam", "bartan bhi dhone", "shopping nahi", "shudhu ranna", "shudhu khana",
+    "दूसरे घर पहुँचना", "11 बजे निकलना", "बाज़ार से कुछ लाना", "सिर्फ खाना बनाना",
+    "खाना वहीं मिलेगा", "दोपहर को आराम", "आराम मिलेगा", "एक्स्ट्रा काम",
+    "অন্য বাড়ি পৌঁছাতে", "বাজার থেকে কিছু", "শুধু রান্না", "দুপুরে একটু বিশ্রাম",
+    "दुसऱ्या घरात पोहोचायचं", "फक्त स्वयंपाक", "दुपारी थोडी विश्रांती",
+    "മറ്റൊരു വീട്ടിൽ എത്തണം", "വെറും പാചകം", "ഉച്ചയ്ക്ക് വിശ്രമം",
 )
 
 FIRM_MARKERS = (
     "aa jaungi", "aa jaunga", "aa jayengi", "aa jayenge", "aaungi", "aaunga",
-    "pahunch jaungi", "pahunch jaunga", "aa jayengi", "aa rahi hoon",
+    "pahunch jaungi", "pahunch jaunga", "aa javangi", "aa javange",
+    "ashbo", "chole ashbo", "varam", "urappayittum varam", "nakki yete",
     "आ जाऊँगी", "आ जाऊंगी", "आएँगी", "पहुँच जाऊँगी",
 )
 
-LANDMARK_QUESTION = "abhi aap kahan tak pahunchi hain? koi pehchaan bata dijiye, main didi ko bata deta hoon"
+LANDMARK_QUESTION = (
+    "abhi aap kahan tak pahunchi hain? koi pehchaan bata dijiye, "
+    "gate ke paas hain ya abhi dusre ghar pe?"
+)
+ANCHOR_PROBE = "toh {clock} baje pakka samjhein na? main usi hisaab se bata deta hoon"
+BADLI_PROBE = "theek hai, unka naam aur number de dijiye, main unse baat kar leta hoon"
+
+CLOCK_PATTERNS = (
+    r"\b\d{1,2}(?::\d{2})?\s*(?:baje|bje|vaje|vajta|am|pm)\b",
+    r"(?:ek|do|teen|char|chaar|paanch|panch|chhe|che|saat|aath|nau|das|gyarah|barah)\s*(?:baje|bje|vaje)",
+    r"[०-९]{1,2}\s*(?:बजे|वाजता)",
+    r"\b\d{1,2}(?::\d{2})?\s*(?:manikku|manik)\b",
+    r"(?:ഒന്ന്|രണ്ട്|മൂന്ന്|നാല്|അഞ്ച്|ആറ്|ഏഴ്|എട്ട്|ഒമ്പത്|പത്ത്)\s*മണി",
+    r"\d{1,2}\s*(?:টায়|টার)",
+    r"(?:এক|দুই|তিন|চার|পাঁচ|ছয়|সাত|আট|নয়|দশ)টা",
+    r"(?:एक|दो|तीन|चार|पांच|पाँच|छह|सात|आठ|नौ|दस|ग्यारह|बारह)\s*(?:बजे|वाजता)",
+    r"(?:ஒன்று|இரண்டு|மூன்று|நான்கு|ஐந்து|ஆறு|ஏழு|எட்டு|ஒன்பது|பத்து)\s*மணி",
+    r"साढ़े\s*(?:सात|आठ|नौ|छह|पाँच)",
+)
 
 
 @dataclass
@@ -98,101 +281,107 @@ class SocialRead:
         return self.state in KEEP_CHASING
 
 
-# markers added after measuring against climate/data/social-states.jsonl: the
-# transliterated and the two southern scripts that the first pass missed
-TIME_COMPRESSION_MARKERS = TIME_COMPRESSION_MARKERS + (
-    "வந்துட்டேன்", "நிமிஷம்", "நிமிடம்", "পাঁচ মিনিট", "মিনিট", "ricsha", "riksha",
-)
-HEDGE_MARKERS = HEDGE_MARKERS + ("baghte", "sangte", "sangu", "baghto", "बघते")
-
-CLOCK_PATTERNS = (
-    r"\b\d{1,2}(?::\d{2})?\s*(?:baje|bje|am|pm)\b",
-    r"(?:ek|do|teen|char|chaar|paanch|panch|chhe|che|chhah|saat|aath|nau|das|gyarah|barah)\s*(?:baje|bje)",
-    r"[\u0966-\u096f]{1,2}\s*\u092c\u091c\u0947",
-    r"\u0bae\u0ba3\u0bbf\u0b95\u0bcd\u0b95\u0bc1",
-    r"\u099f\u09be\u09b0|\u099f\u09be\b|\u09a8\u09be\u0997\u09be\u09a6",
-    r"\u0935\u093e\u091c\u0924\u093e|\u0935\u093e\u091c\u0932\u0947",
-    r"\u09b8\u09be\u0922\u09bc\u0947",
-)
+def _hit(text: str, markers: tuple[str, ...]) -> str:
+    for marker in markers:
+        if marker and marker in text:
+            return marker
+    return ""
 
 
 def _clock(text: str) -> str:
     for pattern in CLOCK_PATTERNS:
         found = re.search(pattern, text)
         if found:
-            return found.group(0)
+            return found.group(0).strip()
     return ""
 
 
-def _hit(text: str, markers: tuple[str, ...]) -> str:
-    for marker in markers:
-        if marker in text:
-            return marker
-    return ""
+def buffer_eta(minutes: int = 30) -> int:
+    """A "five minute" claim becomes a real number, never the claimed one.
+
+    The band is 25 to 45 minutes because that is what "bas paanch minute" turns
+    out to be when she is finishing the flat two lanes away.
+    """
+    return max(25, min(45, int(minutes or 30)))
 
 
 def classify(text: str, *, from_centre: bool = False, context: str = "booking") -> SocialRead:
     """Read one utterance. Deterministic, so it can decide a booking.
 
-    context="booking" is the sourcing call, where the question is whether a shift
-    is on. context="arrival" is the check-in after the start time, where the
-    question is where she physically is, and time compression is the thing to
-    catch.
+    Order matters, and it is the order of the culture: an arrival landmark beats
+    an ETA, a village trip beats a single day off, a badli beats the promise that
+    sent her, and a condition beats a hedge because it names its own excuse.
     """
-    clean = (text or "").strip().lower()
-    clean = re.sub(r"\s+", " ", clean)
+    clean = re.sub(r"\s+", " ", (text or "").strip().lower())
 
     if not clean:
-        return SocialRead(
-            state=SILENCE,
-            next_action="re_dispatch",
-            ask="",
-        )
+        return SocialRead(state=SILENCE, next_action="re_dispatch")
 
-    # a centre that has not rung anybody outranks the rest of its sentence
+    landmark = _hit(clean, LANDMARK_MARKERS)
+    if landmark and context == "arrival":
+        return SocialRead(state=LANDMARK, evidence=landmark, next_action="arriving_now")
+
     if from_centre:
         proxy = _hit(clean, PROXY_MARKERS)
         if proxy:
-            return SocialRead(
-                state=PROXY,
-                evidence=proxy,
-                next_action="extract_direct_number",
-                ask="",
-            )
+            return SocialRead(state=PROXY, evidence=proxy,
+                              next_action="extract_direct_number", ask=BADLI_PROBE)
+        stall = _hit(clean, CALLBACK_STALL_MARKERS)
+        if stall:
+            return SocialRead(state=CALLBACK_STALL, evidence=stall, next_action="chase_in_15")
+        roster = _hit(clean, ROSTER_MARKERS)
+        if roster:
+            return SocialRead(state=ROSTER_UNCERTAIN, evidence=roster,
+                              next_action="dispatch_at_0645")
+
+    badli = _hit(clean, BADLI_MARKERS)
+    if badli:
+        return SocialRead(state=BADLI, evidence=badli,
+                          next_action="capture_substitute_phone", ask=BADLI_PROBE)
 
     decline = _hit(clean, DECLINE_MARKERS)
     if decline:
         return SocialRead(state=DECLINE, evidence=decline, next_action="re_dispatch")
 
-    # "bas paanch minute" is compression whether she is being asked about tomorrow
-    # or about this morning; the arrival check is what adds the buffer and the ask
-    compressed = _hit(clean, TIME_COMPRESSION_MARKERS)
+    gaon = _hit(clean, GAON_MARKERS)
+    if gaon and _hit(clean, GAON_DURATION):
+        return SocialRead(state=GAON, evidence=gaon, next_action="protect_slot")
+
+    chutti = _hit(clean, CHUTTI_MARKERS)
+    if chutti:
+        return SocialRead(state=CHUTTI, evidence=chutti, next_action="cross_slot_dependency")
+
+    conditional = _hit(clean, CONDITIONAL_MARKERS)
+    if conditional:
+        return SocialRead(state=CONDITIONAL, evidence=conditional, next_action="prewarm_backup")
+
+    deferred = _hit(clean, DEFERRED_MARKERS)
+    if deferred:
+        return SocialRead(state=DEFERRED, evidence=deferred, next_action="ring_them_at_0630")
+
+    compressed = _hit(clean, TIME_COMPRESSION_MARKERS) or (
+        "5 minute" if re.search(r"\b5\s*(?:min\b|minute)", clean) else ""
+    )
     if compressed:
-        arrival = context == "arrival"
         return SocialRead(
-            state=TIME_COMPRESSION,
-            evidence=compressed,
-            next_action="buffer_and_ask_landmark" if arrival else "ask_clock_time",
-            buffer_minutes=buffer_eta(30) if arrival else 0,
-            ask=LANDMARK_QUESTION if arrival else "",
+            state=TIME_COMPRESSION, evidence=compressed,
+            next_action="buffer_and_ask_landmark",
+            buffer_minutes=buffer_eta(30), ask=LANDMARK_QUESTION,
         )
+
+    scope = _hit(clean, SCOPE_MARKERS)
+    if scope:
+        return SocialRead(state=SCOPE, evidence=scope, next_action="write_scope_boundary")
 
     hedge = _hit(clean, HEDGE_MARKERS)
     if hedge:
-        return SocialRead(state=SOFT_HEDGE, evidence=hedge, next_action="keep_chasing")
+        return SocialRead(state=SOFT_HEDGE, evidence=hedge,
+                          next_action="probe_once_for_anchor", ask=ANCHOR_PROBE)
 
-    # the only bookable state is a clock time that survived her round: a warm
-    # "haan aa jaungi" with no time on it commits her to nothing
     clock = _clock(clean)
     if clock:
-        return SocialRead(state=FIRM, evidence=clock, next_action="book")
-    firm = _hit(clean, FIRM_MARKERS)
-    if firm:
-        return SocialRead(state=FIRM, evidence=firm, next_action="require_clock_time")
+        firm = _hit(clean, FIRM_MARKERS)
+        return SocialRead(state=FIRM, evidence=f"{clock}{' + ' + firm if firm else ''}",
+                          next_action="provisional_lease")
 
-    return SocialRead(state=UNKNOWN, next_action="ask_clock_time")
-
-
-def buffer_eta(minutes: int = 30) -> int:
-    """The honest reading of 'bas paanch minute': 25 to 40, never five."""
-    return max(25, min(40, minutes))
+    return SocialRead(state=UNKNOWN, next_action="probe_once_for_anchor", ask=ANCHOR_PROBE)

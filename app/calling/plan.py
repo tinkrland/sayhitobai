@@ -131,7 +131,18 @@ SERVICE_WORDS_LOCAL = {
 
 
 def opening_line(request: HelpRequest, provider: Provider, language: CallLanguage) -> str:
-    """A deterministic first line, used if the model is slow or unavailable."""
+    """A deterministic first line, used if the model is slow or unavailable.
+
+    Her own call opens in her register: the address form her language uses and a
+    question about the time, never a yes/no and never a company introduction.
+    """
+    if str(getattr(provider, "kind", "")) == "worker":
+        from ..coordination.register import opening_for
+
+        return opening_for(
+            language.locale, provider.name or "",
+            clock=(request.time_window or "").split("-")[0] or "",
+        )
     prefix = language.locale.split("-")[0]
     if provider.kind == "worker":
         name = provider.name or "didi"

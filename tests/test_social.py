@@ -25,7 +25,10 @@ def main() -> None:
     # the polite hedge never books, and the fallback stays warm
     for phrase in ("haan dekhti hoon", "subah batati hoon", "try karti hoon", "शायद देख लेती हूँ"):
         read = social.classify(phrase)
-        assert read.state == social.SOFT_HEDGE, (phrase, read.state)
+        # "subah batati hoon" is its own class now: a promise to decide later,
+        # which the system answers by ringing at 06:30 rather than waiting
+        expected = social.DEFERRED if "subah" in phrase else social.SOFT_HEDGE
+        assert read.state == expected, (phrase, read.state)
         assert read.bookable is False and read.keeps_chasing is True
     ok("a polite hedge is soft_hedge, never bookable, and keeps chasing")
 
@@ -46,7 +49,8 @@ def main() -> None:
     assert read.state == social.TIME_COMPRESSION, read.state
     assert 25 <= social.buffer_eta(read.buffer_minutes) <= 40
     assert "kahan tak pahunchi" in read.ask
-    assert social.buffer_eta(5) == 25 and social.buffer_eta(90) == 40
+    # the band is 25 to 45 minutes: "five minutes" is the low end, not the claim
+    assert social.buffer_eta(5) == 25 and social.buffer_eta(90) == 45
     ok("time compression is buffered to 25-40 minutes and asks for a landmark")
 
     # a real commitment still books

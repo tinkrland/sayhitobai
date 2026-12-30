@@ -20,7 +20,13 @@ def main() -> None:
     assert len(rows) >= 40, f"the invented dataset is too thin to measure anything: {len(rows)} rows"
 
     states = {row["expected"] for row in rows}
-    assert {"firm", "soft_hedge", "proxy_unverified", "time_compression", "declined"} <= states, states
+    from app.coordination.social import (
+        CHUTTI, DECLINE, FIRM, GAON, PROXY, SILENCE, SOFT_HEDGE, TIME_COMPRESSION,
+    )
+
+    # the six original states still have to be there; the taxonomy only added
+    assert {FIRM, SOFT_HEDGE, PROXY, TIME_COMPRESSION, DECLINE, SILENCE} <= states, states
+    assert {CHUTTI, GAON} <= states, states
 
     report = measure_social.measure(verbose=False)
     bad = measure_social.failures(report)
