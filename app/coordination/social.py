@@ -25,6 +25,9 @@ scripts people actually type.
 
 from __future__ import annotations
 
+from datetime import UTC, datetime, timedelta
+from zoneinfo import ZoneInfo
+
 import re
 from dataclasses import dataclass
 
@@ -423,3 +426,29 @@ def family_of(state: str) -> str:
         if state in states:
             return family
     return ""
+
+
+# ------------------------------------------------------------ when to chase again
+STALL_MINUTES = 15          # "15 minute mein check karke batata hoon"
+ROSTER_CLOCK = "06:45"      # "subah saat baje pata chalega kaun free hai"
+
+
+def chase_delay(state: str, now: datetime, zone: str = "Asia/Kolkata") -> datetime | None:
+    """When to ring again after a non-answer, or None if this is not a chase.
+
+    A centre that says "call back in 15 minutes" has not failed; it has given a
+    time. A centre that says "subah saat baje pata chalega" has not failed either;
+    it has told us when the roster is decided, which is 06:45, when the workers are
+    working out their round and morning dispatch is still live. Neither may be
+    written down as a no, and neither may be waited on passively.
+    """
+    if state == CALLBACK_STALL:
+        return now + timedelta(minutes=STALL_MINUTES)
+    if state == ROSTER_UNCERTAIN:
+        local = now.astimezone(ZoneInfo(zone))
+        hour, minute = (int(part) for part in ROSTER_CLOCK.split(":"))
+        target = local.replace(hour=hour, minute=minute, second=0, microsecond=0)
+        if target <= local:
+            target += timedelta(days=1)
+        return target.astimezone(UTC)
+    return None

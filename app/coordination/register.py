@@ -100,3 +100,66 @@ def sounds_like_a_call_centre(text: str) -> list[str]:
     """The banned words present in a line. Empty means it sounds like a person."""
     lowered = (text or "").lower()
     return [word for word in BANNED if word.lower() in lowered]
+
+
+# --------------------------------------------------------------------- the favour
+# A one-day spillover is not a transaction. When the bartan person is off and the
+# cook is already inside the house, the vessels she cooks in get washed by her
+# because she is a neighbour, not because a line item was added. So the ask is
+# short, optional, and never mentions money: an offer to her, not a charge to the
+# household. The post-meal eating plates are explicitly not hers.
+FAVOUR = {
+    "hi": ("{name}, ek chhoti si baat — aaj bartan wali nahi aa rahi. khana banate "
+           "waqt jo bartan aap use kar rahi hain, wahi dho lena. khane ke baad wali "
+           "plate main kar dunga, aapki fikar nahi."),
+    "pa": ("{name}, ik chhoti gal — aj bartan wali nahi aa rahi. roti banate waqt jo "
+           "bartan use karo, ohi dho lena. khane de baad wali plate main kar lunga."),
+    "bn": ("{name}, ektu chhoto kotha — aj bartan-er didi aschhe na. ranna korar somoy "
+           "je bartan use korben, shegulo dhuye nin. khaowar porer plate ami kore nibo."),
+    "ml": ("{name}, oru cheriya karyam — innu pathram thodukkaar varunnilla. "
+           "samaykkunna pathrangal kazhuki vekkiyal mathi; kazhikkazhinjulla plate njan nokkam."),
+    "mr": ("{name}, ek chhoti gosht — aaj bartan wali yet nahi. jevha je bhande vaparta "
+           "te dhuvun ghya. jevnanantar chi plate mi gheil."),
+    "ta": ("{name}, oru chinna vishayam — innaikku paathirakaari varala. samaikkum "
+           "paathirangalai kalavu vittal podhum. saappittu mudinja plate naan paarthukkolren."),
+}
+
+# Money is offline and hers. A line that mentions it has left the register.
+MONEY = ("rupee", "rupaye", "paisa", "paise", "rate", "commission", "invoice",
+         "payment", "payout", "bill", "fees", "fee ", "₹")
+
+WH_WORDS = ("kya", "kab", "kitne", "kitna", "kaise", "kahan", "kaun", "kaunse",
+            "koyta", "koy", "kinne", "kadon", "ethra", "evide", "entha", "eppo",
+            "kon", "kiti", "kuthe", "kadhi", "kasa", "kenna", "evvalavu")
+
+
+def favour_ask(locale: str, name: str = "") -> str:
+    """The neighbourly version of the bartan spillover ask."""
+    line = FAVOUR.get((locale or "hi")[:2], FAVOUR["hi"])
+    return line.format(name=name or REGISTERS.get((locale or "hi")[:2], REGISTERS["hi"]).worker_female)
+
+
+def asks_yes_no(text: str) -> bool:
+    """True when a line invites a haan, which in this market costs nothing.
+
+    A question with no wh-word is a yes/no question: "aa jaayengi?", "kar denge?",
+    "theek hai?". Those get answered politely and mean nothing, so the agent never
+    asks them.
+    """
+    if "?" not in text:
+        return False
+    lowered = text.lower()
+    return not any(word in lowered for word in WH_WORDS)
+
+
+def audit_line(text: str) -> list[str]:
+    """Everything wrong with one outbound line, in one list.
+
+    Register is a rule here, not a prompt instruction: a caller can refuse to send
+    a line that smells like a call centre, a yes/no ask, or money.
+    """
+    problems = [f"call-centre word: {word}" for word in BANNED if word in text.lower()]
+    problems += [f"money: {word}" for word in MONEY if word in text.lower()]
+    if asks_yes_no(text):
+        problems.append("yes/no question")
+    return problems

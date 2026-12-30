@@ -14,6 +14,7 @@ from datetime import datetime, timedelta, timezone
 
 from .. import repository as repo
 from ..calling.agent import GoalCallAgent
+from ..coordination import social
 from ..coordination.commitment import assess as assess_commitment
 from ..calling.rail import CallRail
 from ..calling.requirements import CentreAnswer
@@ -382,6 +383,25 @@ async def apply_envelope(
         await _confirm(
             conn, request, repo.get_attempt(conn, attempt.id), provider, answer,
             settings=settings, sarvam=sarvam, sender=sender, rail=rail,
+        )
+        return repo.get_attempt(conn, attempt.id)
+
+    # A centre that names a time to ring back, or a roster decided at dawn, has not
+    # failed: it has told us when to chase. Neither is written down as a no, and
+    # neither is waited on passively.
+    read = social.classify(_last_worker_utterance(transcript), from_centre=provider.kind != "worker")
+    chase_at = social.chase_delay(read.state, utcnow())
+    if chase_at is not None:
+        repo.note_provider_outcome(conn, provider.id, False)
+        repo.update_attempt(
+            conn, attempt.id,
+            status=AttemptStatus.tentative.value,
+            next_followup_at=chase_at.isoformat(),
+            result={**result, "social_state": read.state, "next": "chase"},
+        )
+        await _settle_if_done(
+            conn, repo.get_request(conn, request.id), settings=settings,
+            sarvam=sarvam, sender=sender,
         )
         return repo.get_attempt(conn, attempt.id)
 

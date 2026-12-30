@@ -123,6 +123,29 @@ class PhotonSender:
                 await client.aclose()
 
 
+    async def send_voice_note(self, to_phone: str, audio: bytes, mime: str = "audio/ogg") -> None:
+        """The same card, spoken, for a parent who will not read a screen.
+
+        Sent only through the same bridge and the same settled moment as the text:
+        a voice note is an alternative surface for one message, not a second one.
+        """
+        headers = {"Content-Type": "application/json"}
+        if self.token:
+            headers["Authorization"] = f"Bearer {self.token}"
+        client = self._http or httpx.AsyncClient(timeout=60.0)
+        try:
+            response = await client.post(
+                f"{self.bridge_url}/send/voice",
+                json={"to": to_phone, "audio_base64": base64.b64encode(audio).decode(),
+                      "mime": mime},
+                headers=headers,
+            )
+            response.raise_for_status()
+        finally:
+            if self._http is None:
+                await client.aclose()
+
+
 def parse_inbound(event: dict) -> dict | None:
     """A household reply, reduced to the two things we act on.
 

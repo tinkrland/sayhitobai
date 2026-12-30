@@ -215,6 +215,23 @@ async def create_shift(
     )
 
 
+def _note_scope(conn, shift, result: dict):
+    """A boundary she drew on the phone is written into the card.
+
+    If she says no shopping, or "bartan nahi", the parent reads that line tomorrow
+    morning instead of negotiating it at the kitchen counter.
+    """
+    excludes = result.get("scope_excludes") or []
+    if isinstance(excludes, str):
+        excludes = [excludes]
+    excludes = [str(item).strip() for item in excludes if str(item).strip()]
+    if not excludes:
+        return shift
+    merged = list(dict.fromkeys(list(shift.scope_excludes or []) + excludes))
+    repo.add_shift_event(conn, shift.id, "scope_pushback", {"excludes": excludes})
+    return repo.update_shift(conn, shift.id, scope_excludes=merged)
+
+
 async def verify_worker(
     conn, shift: Shift, household: Household, *, rail_for, sarvam=None, sender=None,
     now: datetime | None = None,
@@ -237,6 +254,7 @@ async def verify_worker(
             sender=sender, now=now, reason="sent someone else",
         )
 
+    shift = _note_scope(conn, shift, result)
     verified = bool(result.get("will_come")) and bool(result.get("knows_address")) and bool(
         result.get("knows_time", True)
     )
@@ -287,6 +305,7 @@ async def pulse(
             sender=sender, now=now, reason="substitute at the morning pulse",
         )
 
+    shift = _note_scope(conn, shift, result)
     coming = result.get("coming_today")
     if coming is False:
         return await cascade(
