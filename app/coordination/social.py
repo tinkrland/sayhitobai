@@ -113,6 +113,10 @@ GAON_DURATION = (
 GAON_MARKERS = (
     "gaon ja", "gaon jana", "gaav ja", "desh ja", "desher bari", "ghar ja rahi",
     "naattilekku", "naattil pok", "village ja", "native ja",
+    # a leave reason is a claim the household accepts and never verifies, and it is
+    # how a village trip is almost always framed (climate/09-leave-and-territory.md)
+    "someone is sick", "somebody died", "some function", "function hai",
+    "shaadi hai", "bimar hai", "tabiyat kharab", "death ho gayi",
     "गाँव जा", "गांव जा", "दस दिन", "अगले हफ्ते", "घर जा रही",
     "দেশের বাড়ি", "গ্রামে যাচ্ছি", "দশ দিন",
     "गावाला जा", "गावी जा", "दहा दिवस",
