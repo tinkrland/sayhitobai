@@ -145,7 +145,8 @@ def worker_verify_task(shift: Shift, household: Household, language: CallLanguag
                 language=language)
 
 
-def pulse_task(shift: Shift, household: Household, language: CallLanguage) -> dict:
+def pulse_task(shift: Shift, household: Household, language: CallLanguage,
+               favour: str = "") -> dict:
     """The 6:30 call, which is not a yes/no question.
 
     She is awake and deciding her round for the day in this exact window. A "haan"
@@ -168,12 +169,17 @@ def pulse_task(shift: Shift, household: Household, language: CallLanguage) -> di
         "and number of the person coming in her place. 'Dekhti hoon', 'try karungi', 'subah "
         "batati hoon' or a haan with no time is a hedge, not a confirmation."
     )
-    return task(goal, PULSE_SCHEMA, success,
-                notes="It is early morning. Be brief, warm and human, like a neighbour, never like a "
-                      "call centre. Do not scold, do not argue. Never accept 'bas paanch minute' or "
-                      "'nikal rahi hoon' as an answer: ask what time she will reach. If she says "
-                      "someone else is coming, take that person's name and number before the call ends.",
-                language=language)
+    notes = ("It is early morning. Be brief, warm and human, like a neighbour, never like a "
+             "call centre. Do not scold, do not argue. Never accept 'bas paanch minute' or "
+             "'nikal rahi hoon' as an answer: ask what time she will reach. If she says "
+             "someone else is coming, take that person's name and number before the call ends.")
+    if favour:
+        # One extra sentence, after the round is settled, never before it. A favour asked
+        # of somebody who has not yet said what time she is coming turns the call into a
+        # negotiation and the round never gets worked out.
+        notes += (" Once her round is settled, say this, in her language, and take any answer "
+                  "as the answer: " + favour)
+    return task(goal, PULSE_SCHEMA, success, notes=notes, language=language)
 
 
 def arrival_task(shift: Shift, household: Household, language: CallLanguage) -> dict:

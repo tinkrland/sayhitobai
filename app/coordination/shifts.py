@@ -19,6 +19,7 @@ from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 from .. import repository as repo
+from . import leave
 from .commitment import assess, classify, drift_eta
 from ..languages import call_language
 from ..care import policy as care
@@ -132,11 +133,12 @@ def bench(conn, shift: Shift, household: Household) -> list[dict]:
 # --------------------------------------------------------------------------
 
 
-async def _short_call(conn, shift, household, kind, phone, rail_for, sarvam) -> dict:
+async def _short_call(conn, shift, household, kind, phone, rail_for, sarvam,
+                     favour: str = "") -> dict:
     language = call_language(household.language)
     builder = {
         "verify": short_tasks.worker_verify_task,
-        "pulse": short_tasks.pulse_task,
+        "pulse": lambda s, h, lang: short_tasks.pulse_task(s, h, lang, favour=favour),
         "arrival": short_tasks.arrival_task,
         "scope": lambda s, h, lang: short_tasks.scope_task(s, h, lang, s.scope),
         "anchor": lambda s, h, lang: short_tasks.anchor_task(s, h, lang, s.scope),
@@ -213,6 +215,22 @@ async def create_shift(
     return await verify_worker(
         conn, shift, household, rail_for=rail_for, sarvam=sarvam, sender=sender, now=now
     )
+
+
+def _empty_services(conn, household, now) -> list[str]:
+    """Which services have nobody in them today, from the leaves on file.
+
+    A service counts as empty when a leave covers today and no confirmed shift exists
+    for it. Only leaves already written down are read: this is a lookup, not a guess.
+    """
+    today = now.astimezone(ZoneInfo(household.timezone or "Asia/Kolkata")).date().isoformat()
+    empty = []
+    for leave_row in repo.list_leaves(conn, household.id):
+        if leave_row.start_date and leave_row.end_date:
+            if leave_row.start_date <= today <= leave_row.end_date:
+                if leave_row.service and leave_row.service not in empty:
+                    empty.append(leave_row.service)
+    return empty
 
 
 def _note_scope(conn, shift, result: dict):
@@ -295,7 +313,13 @@ async def pulse(
         return await cascade(conn, shift, household, rail_for=rail_for, sarvam=sarvam,
                              sender=sender, now=now, reason="no worker number")
 
-    envelope = await _short_call(conn, shift, household, "pulse", phone, rail_for, sarvam)
+    favour = leave.spillover_ask(
+        shift.service, _empty_services(conn, household, now), household.language,
+        shift.worker_name,
+    )
+    envelope = await _short_call(
+        conn, shift, household, "pulse", phone, rail_for, sarvam, favour=favour or ""
+    )
     result = envelope.get("result") or {}
     said = _last_utterance(envelope)
 
