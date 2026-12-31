@@ -99,7 +99,7 @@ slot and re-ask on the day she said she would be back, not to believe the date.
 | cover expires | a badli's arrangement is dated, and the regular's return is the default end | generation bump + `_adopt_substitute` |
 | re-ask on the stated day | the return date is chased, not trusted | chase on `gaon_leave` |
 | spillover is a favour | the cook is asked, plates excluded, no money | `register.favour_ask()` |
-| leave reasons are claims | "someone is sick", "somebody died", "some function is there" are accepted, never verified, never argued | `GAON` markers in `social.py`, but see below |
+| an emergency is not a holiday | a death, an illness, a wedding is `emergency_leave`, with the reason recorded as a claim and the dates still asked for | `EMERGENCY` in `social.py` |
 
 ## 7. What this fieldwork does not establish
 
@@ -122,13 +122,23 @@ slot and re-ask on the day she said she would be back, not to believe the date.
 Bengaluru replacement. `measure_social.py` scores only the utterance file, so the
 outcomes stay evidence rather than test data.
 
-## 9. A reason is not a duration
+## 9. Correction: gaon is the village, not the emergency
 
-The three leave-reason quotes were first filed as `gaon_leave` and the classifier
-refused all three, correctly: `GAON` needs a reason *and* a length, and "someone is
-sick" names no days. Rather than loosen the rule to make the corpus green, the rows
-moved to `fieldwork-outcomes.jsonl` as `leave_reason`, because that is what they are.
+An earlier pass read "someone is sick", "somebody died", "some function is there" as
+a way of saying *gaon trip*. That is wrong, and the owner corrected it. **Gaon means
+the village**: the normal, seasonal trip home, where the dates are the whole question
+and no reason is owed to anyone. An **emergency** visit is a different event that
+happens to point at the same village, and its defining feature is the reason.
 
-The finding is the build order: the call has to ask **kab tak** before anything can
-be planned. A reason without dates is the one leave answer our state machine cannot
-act on, and it is the most common answer there is.
+So the rule is not "a reason is a duration". It is:
+
+* `gaon_leave` — village, routine. No reason needed. Asks *kab tak*, protects the
+  slot, expects her back on the day she named, and re-asks that day rather than
+  trusting it.
+* `emergency_leave` — a death, an illness, a wedding. The reason is the point of the
+  message: record it as a claim, never verify it, never argue with it, and *then* ask
+  for dates. Collapsing this into the routine trip would make the system treat a
+  bereavement as a holiday, and treating a routine trip as an emergency would put a
+  household into crisis mode every season.
+
+Both keep the slot. Only one is expected to have a reason at all.

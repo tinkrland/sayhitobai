@@ -44,6 +44,7 @@ LANDMARK = "real_landmark"
 BADLI = "unverified_badli"
 CHUTTI = "allowed_chutti"
 GAON = "gaon_leave"
+EMERGENCY = "emergency_leave"
 SCOPE = "scope_pushback"
 DECLINE = "declined"
 SILENCE = "silent_drop"
@@ -59,7 +60,7 @@ BOOKABLE = {FIRM}
 
 KEEP_CHASING = {
     SOFT_HEDGE, DEFERRED, CONDITIONAL, PROXY, CALLBACK_STALL, ROSTER_UNCERTAIN,
-    TIME_COMPRESSION, SCOPE, UNKNOWN,
+    TIME_COMPRESSION, SCOPE, EMERGENCY, UNKNOWN,
 }
 
 # The names the model used, kept as aliases so the dataset and older tests read
@@ -77,6 +78,7 @@ ALIASES = {
     "badli": BADLI, "unverified_badli": BADLI,
     "chutti": CHUTTI, "allowed_chutti": CHUTTI, "single_day_leave": CHUTTI,
     "gaon": GAON, "gaon_leave": GAON, "protected_gaon_leave": GAON,
+    "emergency": EMERGENCY, "emergency_leave": EMERGENCY,
     "scope": SCOPE, "scope_pushback": SCOPE,
     "decline": DECLINE, "declined": DECLINE,
     "silence": SILENCE, "silent_drop": SILENCE,
@@ -113,14 +115,25 @@ GAON_DURATION = (
 GAON_MARKERS = (
     "gaon ja", "gaon jana", "gaav ja", "desh ja", "desher bari", "ghar ja rahi",
     "naattilekku", "naattil pok", "village ja", "native ja",
-    # a leave reason is a claim the household accepts and never verifies, and it is
-    # how a village trip is almost always framed (climate/09-leave-and-territory.md)
-    "someone is sick", "somebody died", "some function", "function hai",
-    "shaadi hai", "bimar hai", "tabiyat kharab", "death ho gayi",
     "गाँव जा", "गांव जा", "दस दिन", "अगले हफ्ते", "घर जा रही",
     "দেশের বাড়ি", "গ্রামে যাচ্ছি", "দশ দিন",
     "गावाला जा", "गावी जा", "दहा दिवस",
     "നാട്ടിലേക്ക്", "നാട്ടിൽ പോക", "പത്ത് ദിവസം",
+)
+
+# An emergency visit is the opposite of a gaon trip. "Gaon" is the village she goes
+# home to on a normal, seasonal trip: dates, no reason needed, slot held. A visit
+# forced by a death, an illness or a wedding is an emergency, and the whole point of
+# it is the reason, which is recorded as a claim and never verified or argued.
+REASON_MARKERS = (
+    "someone is sick", "somebody died", "some function", "function hai",
+    "shaadi hai", "shaadi ho", "death ho", "kisi ka death", "mil is ill",
+    "hospital", "bimar hai", "tabiyat kharab hai", "mrityu", "biye",
+    "kisi ki tabiyat", "accident ho", "papa ki tabiyat", "maa ki tabiyat",
+    "किसी की तबीयत", "किसी की मौत", "शादी है", "अस्पताल",
+    "কারও অসুস্থ", "মৃত্যু", "বিয়ে",
+    "ആരോ അസുഖ", "മരണം", "കല്യാണം",
+    "कोणीतरी आजारी", "मृत्यू", "लग्न",
 )
 
 # Somebody else is being sent, and she is not on the phone to vouch for her.
@@ -352,6 +365,12 @@ def classify(text: str, *, from_centre: bool = False, context: str = "booking") 
     if decline:
         return SocialRead(state=DECLINE, evidence=decline, next_action="re_dispatch")
 
+    reason = _hit(clean, REASON_MARKERS)
+    if reason:
+        # A reason-bearing absence is an emergency, not a holiday at home. Record
+        # the reason, then ask kab tak: the reason is a claim, the dates are the fact.
+        return SocialRead(state=EMERGENCY, evidence=reason, next_action="record_reason_and_dates")
+
     gaon = _hit(clean, GAON_MARKERS)
     if gaon and _hit(clean, GAON_DURATION):
         return SocialRead(state=GAON, evidence=gaon, next_action="protect_slot")
@@ -409,7 +428,7 @@ FAMILIES = {
     COMMITMENT_SPECTRUM: (FIRM, SOFT_HEDGE, DEFERRED, CONDITIONAL, DECLINE, SILENCE, UNKNOWN),
     CENTRE_DEFLECTION: (PROXY, CALLBACK_STALL, ROSTER_UNCERTAIN),
     ARRIVAL_DRIFT: (TIME_COMPRESSION, LANDMARK),
-    SUBSTITUTION_LEAVE: (BADLI, CHUTTI, GAON),
+    SUBSTITUTION_LEAVE: (BADLI, CHUTTI, GAON, EMERGENCY),
     SCOPE_BOUNDARY: (SCOPE,),
 }
 
@@ -420,6 +439,7 @@ INTENT_CLASS = {
     CALLBACK_STALL: "callback_stall", ROSTER_UNCERTAIN: "roster_uncertainty",
     TIME_COMPRESSION: "time_compression", LANDMARK: "real_landmark",
     BADLI: "unverified_badli", CHUTTI: "allowed_chutti", GAON: "gaon_leave",
+    EMERGENCY: "emergency_leave",
     SCOPE: "scope_pushback", DECLINE: "declined", SILENCE: "silence", UNKNOWN: "unknown",
 }
 

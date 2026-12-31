@@ -47,7 +47,20 @@ def main() -> None:
     assert reg.audit_line("Kripya batayein, aap aa jaayengi? rate 500") == [
         "call-centre word: kripya", "money: rate", "yes/no question",
     ]
-    print("chase clock, favour register and line audit all behave")
+    # gaon is the village trip: routine, reasonless, dates are the question
+    from app.coordination import social as soc
+    routine = soc.classify("gaon ja rahi hoon das din ke liye", from_centre=False)
+    assert routine.state == soc.GAON, routine
+    assert routine.next_action == "protect_slot", routine
+    for line in ("someone is sick", "somebody died", "some function is there"):
+        read = soc.classify(line, from_centre=False)
+        assert read.state == soc.EMERGENCY, (line, read)
+        assert read.next_action == "record_reason_and_dates", (line, read)
+    # and a same-day sick line is still the ordinary chutti, not an emergency
+    chutti = soc.classify("aaj chutti chahiye, tabiyat theek nahi", from_centre=False)
+    assert chutti.state == soc.CHUTTI, chutti
+
+    print("chase clock, favour register, line audit and the gaon/emergency split all behave")
 
 
 if __name__ == "__main__":

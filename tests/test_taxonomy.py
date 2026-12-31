@@ -27,7 +27,7 @@ def main() -> None:
     assert social.family_of(social.GAON) == social.SUBSTITUTION_LEAVE
     assert social.family_of(social.SCOPE) == social.SCOPE_BOUNDARY
     assert social.INTENT_CLASS[social.SOFT_HEDGE] == "polite_hedge"
-    print("taxonomy: sixteen states, five families, one vocabulary")
+    print("taxonomy: seventeen states, five families, one vocabulary")
 
 
 if __name__ == "__main__":

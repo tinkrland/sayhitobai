@@ -36,6 +36,7 @@ up in four seconds. `app/coordination/register.py`, tested by `tests/test_regist
 | `real_landmark` | "gate pe hoon" / "gate-il ethi" | actually at the door | arriving now; stop chasing |
 | `unverified_badli` | "meri behen ko bhej rahi hoon" / "amar bodole rekha jabe" | a substitute nobody has vouched for | capture her number on the same call, verify her directly |
 | `allowed_chutti` | "aaj chutti chahiye, tabiyat theek nahi" | one day off, no replacement | cross-slot dependency: ask the cook about the vessels |
+| `emergency_leave` | a death, an illness, a wedding: an absence that has a reason. the reason is recorded as a claim, never verified or argued, and the dates are still asked for | `record_reason_and_dates` |
 | `gaon_leave` | "agle hafte gaon ja rahi hoon das din" | a village trip; her place is held | protect the slot; look inside the house first |
 | `scope_pushback` | "11 baje dusre ghar pahunchna hai" / "khana wahin milega na" | a boundary asked as a question | write the scope into the card before it becomes an argument |
 | `declined` | "nahi aa paungi, aaj band hai" | a real no | re-dispatch |

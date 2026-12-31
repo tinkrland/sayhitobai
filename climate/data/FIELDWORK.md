@@ -5,7 +5,9 @@ gathered instead: tavily for the questions, firecrawl for the threads, and the
 quotes come from what households actually wrote about their help. two files,
 because only one of them can be scored.
 
-* `fieldwork-states.jsonl` — utterances. what she or the centre actually said, in
+* `fieldwork-states.jsonl` — utterances, including the emergency-leave reason lines
+  (`someone is sick`), which are `emergency_leave` and not `gaon_leave`: gaon is the
+  village trip, routine and reasonless; an emergency is the reason-bearing one. what she or the centre actually said, in
   their words, labelled with the state the sentence performs. scored by
   `scripts/measure_social.py` alongside the invented set.
 * `fieldwork-outcomes.jsonl` — outcomes. "she stopped coming without informing",
