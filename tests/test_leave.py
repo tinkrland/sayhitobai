@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import pathlib
 import sys
 from dataclasses import dataclass
 from datetime import date
@@ -71,6 +72,12 @@ def main() -> None:
     for locale in ("hi", "pa", "bn", "ml", "mr", "ta"):
         line = leave.spillover_ask("cooking", ["bartan"], locale, "didi")
         assert line and not reg.audit_line(line), (locale, reg.audit_line(line or ""))
+
+    # cover can never become the arrangement
+    assert leave.cover_may_stabilise(gaon) is False
+    assert leave.cover_may_stabilise(wedding) is False
+    coverage_src = pathlib.Path("app/docket/coverage.py").read_text()
+    assert "upsert_docket" not in coverage_src, "cover must never be written as a docket"
 
     print("leave: allowance, gap, slot, cover expiry, re-ask and the vessel favour all hold")
 

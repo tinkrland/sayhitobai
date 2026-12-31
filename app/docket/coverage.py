@@ -17,6 +17,7 @@ from __future__ import annotations
 from datetime import date, datetime, timedelta, timezone
 
 from .. import repository as repo
+from ..coordination import leave as leave_rules
 from ..coordination import shifts as shift_ops
 from ..coordination.commitment import assess
 from ..models import Household, LeaveRequest, Shift, ShiftStatus
@@ -327,9 +328,42 @@ async def apply_leave(
 ) -> dict:
     """One leave, handled day by day: cover, shift the dependents, tell the right people."""
     now = now or datetime.now(UTC)
-    report: dict = {"leave_id": leave.id, "days": [], "scope_changes": [], "uncovered": []}
+    plan = leave_rules.plan(leave, today=now.date())
+    report: dict = {
+        "leave_id": leave.id, "days": [], "scope_changes": [], "uncovered": [],
+        "plan": {"days_absent": plan.days_absent, "routine": plan.routine,
+                 "cover_needed": plan.cover_needed, "cover_expires_on": plan.cover_expires_on,
+                 "reask_on": plan.reask_on, "why": plan.why},
+    }
+
+    # Inside the monthly allowance nothing is arranged at all: three days a month is
+    # normal, and ringing four people because she took two is the behaviour that makes
+    # a household feel watched. The slot is held and the record says why.
+    if not plan.cover_needed:
+        for day in dates_of(leave):
+            absent = _absent_shift(conn, household, leave, day)
+            if absent is None:
+                report["days"].append({"date": day.isoformat(), "result": "nothing_scheduled"})
+                continue
+            original = absent["shift"]
+            if original.id:
+                repo.update_shift(
+                    conn, original.id, status=ShiftStatus.cancelled.value,
+                    pulse_at=None, pulse_retry_at=None, escalate_at=None, checkin_at=None,
+                )
+                repo.add_shift_event(conn, original.id, "slot_held", {
+                    "reason": leave.reason, "until": plan.reask_on, "why": plan.why,
+                    "cover": "none",
+                })
+            report["days"].append({"date": day.isoformat(), "result": "inside_allowance"})
+        repo.mark_leave_handled(conn, leave.id)
+        return report
 
     for day in dates_of(leave):
+        if leave_rules.cover_expired(plan, day):
+            # Past the day she said she is back. She is expected, not replaced.
+            report["days"].append({"date": day.isoformat(), "result": "beyond_return_date"})
+            continue
         absent = _absent_shift(conn, household, leave, day)
         if absent is None:
             report["days"].append({"date": day.isoformat(), "result": "nothing_scheduled"})
@@ -345,6 +379,9 @@ async def apply_leave(
             repo.supersede_shift_messages(conn, original.id, role="parent", reason="worker on leave")
             repo.add_shift_event(conn, original.id, "worker_on_leave", {
                 "reason": leave.reason, "source": leave.source.value,
+                "reason_is_claim": plan.reason_is_claim,
+                "slot_held_until": plan.cover_expires_on,
+                "cover_may_stabilise": leave_rules.cover_may_stabilise(plan),
             })
 
         covered, outcome = await _cover_one(
@@ -362,6 +399,17 @@ async def apply_leave(
         })
         if covered is None:
             report["uncovered"].append(day.isoformat())
+
+    # The return date is a hedge, so it is re-asked on the day, never trusted. One
+    # event on the arrangement is enough: the morning pulse does the asking.
+    report["reask_on"] = plan.reask_on
+    for shift in repo.list_shifts_on(conn, household.id, plan.reask_on):
+        if not leave.service or shift.service == leave.service:
+            repo.add_shift_event(conn, shift.id, "reask_return", {
+                "why": "the return date she gave is a hedge, not a booking",
+                "day": plan.reask_on,
+            })
+            break
 
     repo.mark_leave_handled(conn, leave.id)
     return report

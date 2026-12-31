@@ -121,6 +121,17 @@ def cover_expired(plan_: LeavePlan, day: date) -> bool:
         return True
 
 
+def cover_may_stabilise(plan_: LeavePlan) -> bool:
+    """Never. Cover is a dated arrangement, not a new docket.
+
+    The Bengaluru household hired a full-time replacement after two weeks and the
+    regular came back to nothing. So a badli can hold the kitchen for as long as the
+    leave runs and can never be written down as the household's arrangement: the
+    docket stays the regular's, and cover dies on the return date.
+    """
+    return False
+
+
 def spillover_ask(service: str, empty_services, locale: str = "hi", name: str = "") -> str | None:
     """The one-day bartan favour for whoever is already in the house.
 

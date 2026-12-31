@@ -63,6 +63,32 @@ async def test_rhythm_is_a_week_not_an_appointment() -> None:
     print("rhythm: a week materialised, Wednesday heavier, Sunday empty, idempotent")
 
 
+async def test_short_leave_arranges_nothing() -> None:
+    """Three days a month is the allowance: no cover, no calls, slot held."""
+    conn, household = world()
+    sender = FakeSender()
+    rails = rail_from({(BARTAN, "pulse"): ["nahi aa paungi, chutti hai"]})
+    await planner.materialise(conn, household, from_date=ist(30, 0, 0).date(), days=1,
+                              rail_for=rails, sarvam=RuleSarvam(), sender=sender,
+                              now=ist(30, 5, 0), verify_today=False)
+
+    leave = repo.add_leave(conn, {
+        "household_id": household.id, "worker_name": "Kamla Bai", "worker_phone": BARTAN,
+        "service": "bartan", "start_date": "2026-12-30", "end_date": "2026-12-30",
+        "reason": "chutti", "source": "call",
+    })
+    report = await cover.apply_leave(
+        conn, household, leave, rail_for=rails, sarvam=RuleSarvam(), sender=sender,
+        now=ist(30, 6, 0),
+    )
+    assert report["plan"]["cover_needed"] is False, report
+    assert report["days"][0]["result"] == "inside_allowance", report
+    assert not report["uncovered"], report
+    assert not any("Kamla" in m.body for m in sender.sent), "nobody was told anything"
+    assert any(e.kind == "slot_held" for e in repo.list_shift_events(conn, "")), \
+        "the record says her place is held"
+
+
 async def test_leave_shifts_the_dependents_scope() -> None:
     conn, household = world()
     sender = FakeSender()
@@ -78,8 +104,8 @@ async def test_leave_shifts_the_dependents_scope() -> None:
 
     leave = repo.add_leave(conn, {
         "household_id": household.id, "worker_name": "Kamla Bai", "worker_phone": BARTAN,
-        "service": "bartan", "start_date": "2026-12-30", "end_date": "2026-12-30",
-        "reason": "chutti", "source": "call",
+        "service": "bartan", "start_date": "2026-12-30", "end_date": "2027-01-08",
+        "reason": "gaon", "source": "call",
     })
     report = await cover.apply_leave(
         conn, household, leave, rail_for=rails, sarvam=RuleSarvam(), sender=sender,
@@ -120,20 +146,23 @@ async def test_courtesy_is_a_ledger_not_a_surcharge() -> None:
     })
     leave = repo.add_leave(conn, {
         "household_id": household.id, "worker_name": "Kamla Bai", "worker_phone": BARTAN,
-        "service": "bartan", "start_date": "2026-12-30", "end_date": "2026-12-30",
-        "reason": "chutti", "source": "call",
+        "service": "bartan", "start_date": "2026-12-30", "end_date": "2027-01-08",
+        "reason": "gaon", "source": "call",
     })
     await cover.apply_leave(conn, household, leave, rail_for=rails, sarvam=RuleSarvam(),
                             sender=sender, now=ist(30, 5, 30))
 
     ledgers = repo.list_coverages(conn, household.id)
-    assert len(ledgers) == 1, ledgers
+    # a ten day trip is ten days of favour, one per morning, all of them unpaid
+    assert ledgers, "the village trip was covered"
+    assert {item.covering_phone for item in ledgers} == {AYA}, "one neighbour, not a rota"
+    assert all(item.paid is False and item.amount == 0 for item in ledgers)
     entry = ledgers[0]
     assert entry.covering_name == "Lata Didi", "the trusted person already in the house"
     assert entry.covering_for_name == "Kamla Bai"
     assert entry.paid is False and entry.amount == 0, "a favour, not an invoice"
     assert entry.owed_back_to == AYA
-    assert repo.favours_owed_to(conn, household.id, AYA) == 1
+    assert repo.favours_owed_to(conn, household.id, AYA) == len(ledgers), "one debt per morning"
 
     covered = repo.get_shift(conn, entry.shift_id)
     assert covered.courtesy is True
@@ -189,8 +218,8 @@ async def test_the_parent_gets_one_card_and_a_contact() -> None:
     })
     leave = repo.add_leave(conn, {
         "household_id": household.id, "worker_name": "Kamla Bai", "worker_phone": BARTAN,
-        "service": "bartan", "start_date": "2026-12-30", "end_date": "2026-12-30",
-        "reason": "chutti", "source": "call",
+        "service": "bartan", "start_date": "2026-12-30", "end_date": "2027-01-08",
+        "reason": "gaon", "source": "call",
     })
     await cover.apply_leave(conn, household, leave, rail_for=rails, sarvam=RuleSarvam(),
                             sender=sender, now=ist(30, 5, 30))
@@ -199,7 +228,8 @@ async def test_the_parent_gets_one_card_and_a_contact() -> None:
                        if m.recipient_role == "parent"]
     assert parent_messages
     assert parent_messages[-1].status == "held", "06:00 is not a time to message a parent"
-    assert parent_messages[-1].hold_until.startswith("2026-12-30T02:00"), parent_messages[-1].hold_until
+    # one card per covered morning, held until the parent's own wake time (07:30 IST)
+    assert parent_messages[0].hold_until.endswith("T02:00:00+00:00"), parent_messages[0].hold_until
 
     assert sender.cards == [], "no card before the wake window either"
 
