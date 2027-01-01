@@ -166,8 +166,7 @@ async def test_agent_loop_and_null_rail() -> None:
         {"say": "नमस्ते, कामगार चाहिए।", "captured": {}},
         {"say": "कितने बजे?", "captured": {"can_serve": True}},
         {"say": "नाम?", "captured": {"arrival_time": "07:30"}},
-        {"say": "धन्यवाद।", "captured": {"worker_name": "Sunita", "rate_amount": 400,
-                                        "replacement_days": 15},
+        {"say": "धन्यवाद।", "captured": {"worker_name": "Sunita", "rate_amount": 400},
          "closing": True},
     ])
     agent = GoalCallAgent(request=request, provider=PROVIDER, language=language, sarvam=sarvam)
@@ -196,7 +195,7 @@ async def test_agent_extracts_from_a_finished_transcript() -> None:
             assert "transcript" in user
             return {"can_serve": True, "arrival_time": "08:00", "worker_name": "Geeta",
                     "rate_amount": 350, "rate_basis": "monthly", "scope_agreed": "safai",
-                    "replacement_days": 30, "police_verified": True}
+                    "police_verified": True}
 
     agent = GoalCallAgent(request=request, provider=PROVIDER, language=language, sarvam=ExtractSarvam())
     envelope = await agent.extract_from_transcript([

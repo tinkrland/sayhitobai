@@ -78,7 +78,7 @@ class RuleSarvam:
             captured = {
                 "worker_name": "Sunita Devi", "worker_phone": "+919810000001",
                 "rate_amount": 400, "rate_basis": "monthly",
-                "replacement_days": 15, "police_verified": True,
+                "police_verified": True,
                 "scope_agreed": "jharu-pocha aur bartan",
                 "frequency_confirmed": "daily", "start_date": "2026-12-30",
             }
